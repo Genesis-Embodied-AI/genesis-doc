@@ -136,6 +136,21 @@ There are no `hibernate()` or `wake()` calls: two options drive the whole mechan
 The gain is largest on the CPU backend, where skipping sleeping islands raises the serial step rate directly. Hibernation stays off in a differentiable scene, because the adjoint pass needs every body in the iteration trace.
 :::
 
+To watch the islands form and fall asleep, have the {ref}`debug view <debug-view>` color every link by its island and fade the sleeping ones toward grey, through {py:class}`gs.options.RigidVisOptions <genesis.options.solvers.RigidVisOptions>`. `hibernation=True` requires `use_hibernation=True`:
+
+```python
+scene = gs.Scene(
+    rigid_options=gs.options.RigidOptions(
+        use_hibernation=True,
+        vis=gs.options.RigidVisOptions(
+            islands=True,
+            hibernation=True,
+        ),
+    ),
+    vis_options=gs.options.VisOptions(debug=True),
+)
+```
+
 Read which links are asleep from the solver state:
 
 ```python

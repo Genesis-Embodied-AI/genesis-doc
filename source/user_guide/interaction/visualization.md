@@ -70,7 +70,7 @@ duck = scene.add_entity(
 )
 ```
 
-The markers that the viewer and the debug cameras draw on top of the scene belong to the options of the solver that draws them: link frames and contact-force arrows to {py:class}`gs.options.RigidVisOptions <genesis.options.solvers.RigidVisOptions>`, and the box bounding the particle domain to {py:class}`gs.options.ParticleVisOptions <genesis.options.solvers.ParticleVisOptions>`. Pass them as the `vis` of the solver options:
+The markers that the viewer and the debug cameras draw on top of the scene belong to the options of the solver that draws them: link frames and contact-force arrows to {py:class}`gs.options.RigidVisOptions <genesis.options.solvers.RigidVisOptions>`, and the box bounding the particle domain to the options of each particle solver, such as {py:class}`gs.options.MPMVisOptions <genesis.options.solvers.MPMVisOptions>` for MPM. Pass them as the `vis` of the solver options:
 
 ```python
 scene = gs.Scene(
@@ -78,7 +78,7 @@ scene = gs.Scene(
         vis=gs.options.RigidVisOptions(link_frames=True),
     ),
     mpm_options=gs.options.MPMOptions(
-        vis=gs.options.ParticleVisOptions(boundary=True),
+        vis=gs.options.MPMVisOptions(boundary=True),
     ),
 )
 ```

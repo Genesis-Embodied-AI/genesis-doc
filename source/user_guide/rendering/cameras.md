@@ -100,10 +100,11 @@ scene = gs.Scene(
 )
 ```
 
-The `lights` list takes two types:
+The `lights` list takes three types:
 
 - **{py:class}`DirectionalLight <genesis.options.vis.DirectionalLight>`:** parallel rays from a fixed direction, like sunlight. Set `dir` (the direction the light travels), `color`, and `intensity`. Position does not matter.
 - **{py:class}`PointLight <genesis.options.vis.PointLight>`:** light radiating outward from a point. Set `pos`, `color`, and `intensity`.
+- **{py:class}`SpotLight <genesis.options.vis.SpotLight>`:** light shining within a cone from a point, like a torch. Set `pos`, `dir` (the axis of the cone), `color`, `intensity`, and `cutoff`, the angle in degrees between the axis and the edge of the cone.
 
 Ambient light is a separate, uniform fill set through the `ambient_light` field rather than an entry in `lights`.
 
