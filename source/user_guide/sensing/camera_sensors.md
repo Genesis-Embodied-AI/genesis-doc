@@ -91,7 +91,7 @@ gs.sensors.RasterizerCameraOptions(
 )
 ```
 
-Backend-specific options include `near` / `far` clipping planes (rasterizer and batch renderer, meters), the fisheye `model` and `lens` (rasterizer, see [Fisheye cameras](#fisheye-cameras)), `model` / `spp` / `denoise` and thin-lens depth-of-field controls (ray tracer), and `use_rasterizer` (batch renderer). See the options classes in [`genesis/options/sensors/camera.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/genesis/options/sensors/camera.py) for the full list and defaults.
+Backend-specific options include `near` / `far` clipping planes (rasterizer and batch renderer, meters), the fisheye `model` and `lens` (rasterizer, see {ref}`fisheye-cameras`), `model` / `spp` / `denoise` and thin-lens depth-of-field controls (ray tracer), and `use_rasterizer` (batch renderer). See the options classes in [`genesis/options/sensors/camera.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/genesis/options/sensors/camera.py) for the full list and defaults.
 
 ## Attaching a camera to a link
 
@@ -121,6 +121,7 @@ gs.sensors.RasterizerCameraOptions(
 )
 ```
 
+(fisheye-cameras)=
 ## Fisheye cameras
 
 A rasterizer camera with `model="fisheye"` sees through a fisheye lens, whose view may span more than the half space in front of it. Without a lens, it is an equidistant projection, and `fov` is the angle the circle inscribed in the image spans, up to 360 degrees:
@@ -133,38 +134,25 @@ gs.sensors.RasterizerCameraOptions(
 )
 ```
 
-To match a real camera, pass its calibration from the fisheye module of OpenCV (the Kannala-Brandt model) as a {py:class}`gs.options.FisheyeLens <genesis.options.vis.FisheyeLens>`. The lens selects the fisheye model and gives the field of view, so leave `model` and `fov` unset. Calibrated intrinsics hold for the resolution of the calibration, so scale them with the image. This excerpt from [`examples/sensors/fisheye_camera_franka.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/examples/sensors/fisheye_camera_franka.py) mounts a calibrated wrist camera on a Franka arm, at half its resolution:
+To match a real camera, pass its calibration from the fisheye module of OpenCV (the Kannala-Brandt model) as a {py:class}`gs.options.FisheyeLens <genesis.options.vis.FisheyeLens>`. The lens selects the fisheye model and gives the field of view, so leave `model` and `fov` unset. Calibrated intrinsics hold for the resolution of the calibration, so scale them with the image. This excerpt from [`examples/sensors/fisheye_camera_franka.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/examples/sensors/fisheye_camera_franka.py) renders a calibrated wrist camera at half its resolution:
 
 ```python
 scale = 0.5
-wrist_camera = scene.add_sensor(
-    gs.sensors.RasterizerCameraOptions(
-        res=(int(1600 * scale), int(1200 * scale)),
-        lens=gs.options.FisheyeLens(
-            intrinsics=(
-                (532.684 * scale, 0.0, 821.626 * scale),
-                (0.0, 532.656 * scale, 615.761 * scale),
-                (0.0, 0.0, 1.0),
-            ),
-            distortion=(0.033033, 0.0017692, 0.0023736, -0.00081624),  # (k1, k2, k3, k4)
+gs.sensors.RasterizerCameraOptions(
+    # ... entity_idx, link_idx_local, offset_T as in the example ...
+    res=(int(1600 * scale), int(1200 * scale)),
+    lens=gs.options.FisheyeLens(
+        intrinsics=(
+            (532.684 * scale, 0.0, 821.626 * scale),
+            (0.0, 532.656 * scale, 615.761 * scale),
+            (0.0, 0.0, 1.0),
         ),
-        entity_idx=franka.idx,
-        link_idx_local=franka.get_link("hand").idx_local,
-        offset_T=np.array(
-            (
-                (1.0, 0.0, 0.0, 0.09),
-                (0.0, -1.0, 0.0, 0.0),
-                (0.0, 0.0, -1.0, 0.04),
-                (0.0, 0.0, 0.0, 1.0),
-            )
-        ),
-        near=0.02,
-        far=10.0,
-    )
+        distortion=(0.033033, 0.0017692, 0.0023736, -0.00081624),  # (k1, k2, k3, k4)
+    ),
 )
 ```
 
-The rasterizer renders each face of a cube map around the camera that the image reaches, then resamples them into the fisheye image. A fisheye image therefore costs up to six passes of the scene, against one for a pinhole image. `scene.add_camera()` takes the same `model`, `fov`, and `lens` arguments.
+The rasterizer renders each face of a cube map around the camera that the image reaches, then resamples them into the fisheye image. A fisheye image therefore costs up to six passes of the scene, against one for a pinhole image.
 
 ## Multiple environments
 

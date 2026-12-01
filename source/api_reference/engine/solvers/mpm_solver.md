@@ -12,11 +12,7 @@ The `MPMSolver` implements the Material Point Method (MPM) for simulating elasti
 .. autoclass:: genesis.options.solvers.MPMVisOptions
 ```
 
-`MPMVisOptions` extends the visualization options of the SPH solver.
-
-```{eval-rst}
-.. autoclass:: genesis.options.solvers.ParticleVisOptions
-```
+`MPMVisOptions` extends {py:class}`ParticleVisOptions <genesis.options.solvers.ParticleVisOptions>`, documented with the {doc}`SPH solver <sph_solver>`.
 
 ## MPMSolver
 

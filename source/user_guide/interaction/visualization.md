@@ -83,6 +83,21 @@ scene = gs.Scene(
 )
 ```
 
+`RigidVisOptions` also colors the links in the debug view, so you can watch {ref}`contact islands <contact-islands>` form and fall asleep. With `islands=True`, the links that the solver solves together share one hue. With `hibernation=True`, the sleeping links fade toward grey, which requires `use_hibernation=True`. The "Islands" and "Hibernation" checkboxes of the GUI panel toggle the same colors at runtime.
+
+```python
+scene = gs.Scene(
+    rigid_options=gs.options.RigidOptions(
+        use_hibernation=True,
+        vis=gs.options.RigidVisOptions(
+            islands=True,
+            hibernation=True,
+        ),
+    ),
+    vis_options=gs.options.VisOptions(debug=True),
+)
+```
+
 ## Command-line tools
 
 Installing Genesis World adds a `gs` command with a few subcommands, so you can open the viewer without writing a script. Run `gs` with no arguments to list them.

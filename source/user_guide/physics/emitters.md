@@ -100,9 +100,7 @@ for i in range(1000):
     scene.step()
 ```
 
-## Omnidirectional emission
-
-`droplet_shape="omni"` releases particles radially from a spherical shell instead of a directed nozzle: a burst or fountain rather than a stream. The shell fills the space between 0.4 and 1.0 times its radius, and each particle's velocity points outward from the center at `speed`:
+An `"omni"` droplet releases particles radially from a spherical shell instead of a directed nozzle, for a burst or a fountain rather than a stream. The shell fills the space between 0.4 and 1.0 times its radius, and each particle moves outward from the center at `speed`:
 
 ```python
 emitter.emit(
