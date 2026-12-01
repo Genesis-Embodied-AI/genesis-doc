@@ -73,7 +73,7 @@ When a property varies across a surface (a wood grain, a painted logo, a roughne
 - {py:class}`gs.textures.BatchTexture <genesis.options.textures.BatchTexture>`: a stack of textures, one per environment, for {doc}`parallel rendering </user_guide/getting_started/parallel_simulation>`.
 - {py:class}`gs.textures.DynamicTexture <genesis.options.textures.DynamicTexture>`: an image that changes while the simulation runs (see [Changing a texture at runtime](#changing-a-texture-at-runtime)).
 
-Assign a texture to the channel it drives. The base color goes to `diffuse_texture`; data maps go to `roughness_texture`, `normal_texture`, `opacity_texture`, and so on:
+Assign a texture to the channel it drives. The base color goes to `diffuse_texture`; data maps go to `roughness_texture`, `normal_texture`, `occlusion_texture`, `opacity_texture`, and so on:
 
 ```python
 surface = gs.surfaces.Default(
@@ -84,7 +84,7 @@ surface = gs.surfaces.Default(
 ```
 
 :::{warning}
-Set `encoding="linear"` for any map that stores data rather than a color: roughness, metallic, normal, and opacity maps. The default `encoding="srgb"` applies gamma correction that is correct for color images but corrupts data maps. `.hdr` and `.exr` files must be loaded with `encoding="linear"`; any other encoding raises an error.
+Set `encoding="linear"` for any map that stores data rather than a color: roughness, metallic, normal, occlusion, and opacity maps. The default `encoding="srgb"` applies gamma correction that is correct for color images but corrupts data maps. `.hdr` and `.exr` files must be loaded with `encoding="linear"`; any other encoding raises an error.
 :::
 
 Genesis World resolves an image path against your working directory first, then against the bundled asset directory (`genesis/assets`), so `"textures/checker.png"` loads the checker image that ships with the library. A loaded asset (a `.glb` or textured `.obj`, for example) brings its own surface; pass a `surface` to `add_entity` only when you want to override it.

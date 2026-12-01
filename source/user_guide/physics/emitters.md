@@ -52,7 +52,7 @@ emitter = scene.add_emitter(
 
 - `material` selects the solver and the physical behavior. Pass any MPM or SPH material ({py:class}`gs.materials.SPH.Liquid <genesis.engine.materials.SPH.liquid.Liquid>`, {py:class}`gs.materials.MPM.Liquid <genesis.engine.materials.MPM.liquid.Liquid>`, or {py:class}`gs.materials.MPM.Sand <genesis.engine.materials.MPM.sand.Sand>`, for example), or one of {py:class}`gs.materials.PBD.Particle <genesis.engine.materials.PBD.particle.Particle>` and {py:class}`gs.materials.PBD.Liquid <genesis.engine.materials.PBD.liquid.Liquid>`. Any other material raises at `add_emitter` time.
 - `max_particles` caps how many particles the emitter holds. Once emission reaches the cap, the emitter recycles the oldest particles, so a long-running stream stays bounded in memory. Default is `20000`.
-- `surface` controls appearance only. If omitted, the emitter uses `gs.surfaces.Default(color=(0.6, 0.8, 1.0, 1.0))`.
+- `surface` controls appearance only. If omitted, the emitter uses `gs.surfaces.Water()` for a liquid material and `gs.surfaces.Default()` otherwise.
 
 ## Emit each step
 
@@ -82,6 +82,7 @@ When you leave `droplet_length` unset, the emitter sizes each segment from the m
 | `"sphere"` | `float` (diameter) | A single spherical droplet; ignores `droplet_length`. |
 | `"square"` | `float` (side length) | A square-section stream along `direction`. |
 | `"rectangle"` | `(width, height)` | A rectangular-section stream along `direction`. |
+| `"omni"` | `float` (diameter) | A spherical shell moving radially outward; ignores `droplet_length`, `direction`, and `theta`. |
 
 `theta` rotates the droplet about its emission axis, in radians. `p_size` overrides the sampling particle size (defaults to the solver's).
 
@@ -99,15 +100,14 @@ for i in range(1000):
     scene.step()
 ```
 
-## Omnidirectional emission
-
-`emit_omni()` releases particles radially from a spherical shell instead of a directed nozzle: a burst or fountain rather than a stream. Each particle's velocity points outward from the center at `speed`:
+An `"omni"` droplet releases particles radially from a spherical shell instead of a directed nozzle, for a burst or a fountain rather than a stream. The shell fills the space between 0.4 and 1.0 times its radius, and each particle moves outward from the center at `speed`:
 
 ```python
-emitter.emit_omni(
-    pos=(0.5, 0.5, 1.0),   # center of the source, meters
-    source_radius=0.1,     # shell radius, meters
-    speed=2.0,             # m/s, radially outward
+emitter.emit(
+    pos=(0.5, 0.5, 1.0),  # center of the source, meters
+    droplet_shape="omni",
+    droplet_size=0.2,  # shell diameter, meters
+    speed=2.0,  # m/s, radially outward
 )
 ```
 

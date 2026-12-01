@@ -26,7 +26,7 @@ Genesis World compiles its GPU kernels the first time a scene builds, and caches
 
 ## Capture a failing run
 
-Include the reproducing script and, when supported, a `.gstraj` file containing the scene and simulation state. Checkpoint and trajectory files support rigid and kinematic scenes; scenes with unsupported entities, such as soft bodies, or an IPC coupler need a reproducing script instead. See {doc}`Checkpoints and simulation state </user_guide/configuration/checkpoints>` for supported contents and recording options.
+Include the reproducing script and, when supported, a `.gstraj` file containing the scene and simulation state. Checkpoint and trajectory files support every solver, so only a scene coupled by IPC needs a reproducing script instead. See {doc}`Checkpoints and simulation state </user_guide/configuration/checkpoints>` for supported contents and recording options.
 
 ### Save a checkpoint
 

@@ -28,12 +28,12 @@ A light that emits from a point in space, falling off with distance.
 .. autoclass:: genesis.options.vis.PointLight
 ```
 
-### `gs.options.vis.AmbientLight`
+### `gs.options.vis.SpotLight`
 
-A uniform fill light with no direction, applied everywhere so shadows are not pure black.
+A light that emits within a cone from a point in space, brightest along its axis and fading out towards its edge.
 
 ```{eval-rst}
-.. autoclass:: genesis.options.vis.AmbientLight
+.. autoclass:: genesis.options.vis.SpotLight
 ```
 
 ## SphereLight

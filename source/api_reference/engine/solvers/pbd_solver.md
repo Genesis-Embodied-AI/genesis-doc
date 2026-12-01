@@ -12,6 +12,8 @@ The `PBDSolver` implements Position Based Dynamics for simulating cloth, soft bo
 .. autoclass:: genesis.options.solvers.PBDVisOptions
 ```
 
+`PBDVisOptions` extends {py:class}`ParticleVisOptions <genesis.options.solvers.ParticleVisOptions>`, documented with the {doc}`SPH solver <sph_solver>`.
+
 ## PBDSolver
 
 ```{eval-rst}
