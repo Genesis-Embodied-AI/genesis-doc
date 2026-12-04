@@ -20,6 +20,8 @@ cam = scene.add_camera(
 
 With `GUI=True`, the camera opens an OpenCV window, separate from the viewer window, that displays each rendered frame. Leave it `False` when running headless.
 
+For a fisheye camera, pass `model="fisheye"`, or a calibrated `lens` to match a real camera, as for a {ref}`fisheye camera sensor <fisheye-cameras>`. The rasterizer renders both, the batch renderer renders the uncalibrated fisheye alone, and the ray tracer renders neither.
+
 :::{note}
 `scene.add_camera()` gives you a **visualization camera**: an object you drive yourself, calling `render()` for pixels and `start_recording()` for video. It is the camera you want for looking at a scene, and the whole of this page is about it. A robot's onboard camera is instead a {doc}`camera sensor </user_guide/sensing/camera_sensors>`, added with `scene.add_sensor(...)`, read with `read()` like any other sensor, RGB only, and saved to video through the {doc}`recorders </user_guide/sensing/recorders>`.
 :::
@@ -100,10 +102,11 @@ scene = gs.Scene(
 )
 ```
 
-The `lights` list takes two types:
+The `lights` list takes three types:
 
 - **{py:class}`DirectionalLight <genesis.options.vis.DirectionalLight>`:** parallel rays from a fixed direction, like sunlight. Set `dir` (the direction the light travels), `color`, and `intensity`. Position does not matter.
 - **{py:class}`PointLight <genesis.options.vis.PointLight>`:** light radiating outward from a point. Set `pos`, `color`, and `intensity`.
+- **{py:class}`SpotLight <genesis.options.vis.SpotLight>`:** light shining within a cone from a point, like a torch. Set `pos`, `dir` (the axis of the cone), `color`, `intensity`, and `cutoff`, the angle in degrees between the axis and the edge of the cone.
 
 Ambient light is a separate, uniform fill set through the `ambient_light` field rather than an entry in `lights`.
 

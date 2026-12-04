@@ -114,6 +114,7 @@ Each distinct trimesh contributes $14{,}400$ cells. A cell's record holds two ca
 When MuJoCo compatibility is enabled, a mesh query falls back to an exhaustive vertex scan for bit-level agreement with MuJoCo.
 :::
 
+(contact-islands)=
 ## Contact islands and hibernation
 
 The solver partitions the scene into **contact islands**: the connected components of a coupling graph whose nodes are the kinematic trees that carry dofs, joined by contacts and by equality constraints. An articulated body stays one island; an entity holding several free bodies splits into one island per body. Each island is an exactly decoupled block of the constraint solve, so the solver factors and solves every island on its own instead of assembling one system for the whole scene. A scene made of a single coupled tree forms one island.
@@ -136,7 +137,7 @@ There are no `hibernate()` or `wake()` calls: two options drive the whole mechan
 The gain is largest on the CPU backend, where skipping sleeping islands raises the serial step rate directly. Hibernation stays off in a differentiable scene, because the adjoint pass needs every body in the iteration trace.
 :::
 
-Read which links are asleep from the solver state:
+To watch the islands form and fall asleep, color the links by island in the {ref}`debug view <debug-view>`. To read which links are asleep, query the solver state:
 
 ```python
 from genesis.utils.misc import qd_to_numpy

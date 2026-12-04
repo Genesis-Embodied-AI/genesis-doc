@@ -21,6 +21,13 @@ Do not confuse this with the {doc}`camera sensor </api_reference/engine/sensors/
 .. autoclass:: genesis.options.vis.ThinLens
 ```
 
+## Fisheye lens
+
+```{eval-rst}
+.. autoclass:: genesis.options.vis.FisheyeLens
+    :members: equidistant
+```
+
 ## See also
 
 - {doc}`/user_guide/rendering/cameras`: cameras, image types, and video.
