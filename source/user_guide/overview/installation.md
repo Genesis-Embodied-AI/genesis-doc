@@ -49,7 +49,7 @@ GPU simulation on AMD through ROCm is experimental. It may be unstable, especial
 
 ## Optional components
 
-These components add features that most setups do not need. Install one only if you use it.
+To add features beyond the core physics engine, refer to the additional installation steps.
 
 ### Surface reconstruction
 
@@ -80,24 +80,6 @@ genesis.GenesisException: Genesis hasn't been initialized. Did you call `gs.init
 ```
 
 Call `gs.init()` first. It selects the backend and configures low-level Quadrants features such as the fast-cache mechanism and dynamic array mode.
-
-### Circular import error
-
-`import genesis` fails with a circular import error when both of these are true:
-
-- Your current directory is the Genesis World source directory.
-
-- You installed the package in non-editable mode, from PyPI or from source.
-
-To fix it, do one of the following:
-
-- Move out of the source directory before you run Python.
-
-- Switch to an editable install:
-
-  1. Uninstall `genesis-world`.
-
-  2. Inside the source directory, run `pip install -e ".[dev]"`.
 
 ### Slow rendering on native Ubuntu (CPU fallback)
 
