@@ -104,7 +104,7 @@ Subclass `genesis.vis.viewer_plugins.ViewerPlugin` and override only the hooks y
 | `on_key_press(symbol, modifiers)` | Key pressed. |
 | `on_key_release(symbol, modifiers)` | Key released. |
 | `on_resize(width, height)` | Window resized. |
-| `update_on_sim_step()` | Every `scene.step()`. |
+| `update_on_sim_step(advanced)` | Every `scene.step()`, from the thread stepping the simulation. `advanced` is `False` while the scene is paused. |
 | `on_draw()` | Every rendered frame; issue debug-draw calls here. |
 | `on_close()` | Once, when the viewer closes. |
 

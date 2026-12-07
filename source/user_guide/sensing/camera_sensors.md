@@ -95,17 +95,15 @@ Backend-specific options include `near` / `far` clipping planes (rasterizer and 
 
 ## Attaching a camera to a link
 
-Set `entity_idx` (and optionally `link_idx_local`) to mount the camera on an entity. The camera then follows that link's motion each step, so `read()` always renders from the current pose:
+Add the camera with `link.add_sensor(...)` to mount it on a link, or with `entity.add_sensor(...)` to mount it on the base link of an entity. The camera then follows that link's motion each step, so `read()` always renders from the current pose:
 
 ```python
-camera = scene.add_sensor(
+camera = robot.add_sensor(  # scene.add_sensor(...) for a static, world-fixed camera
     gs.sensors.RasterizerCameraOptions(
         res=(500, 600),
         pos=(0.0, 0.0, 1.0),        # relative to the link frame once attached
         lookat=(0.0, 0.0, 0.0),
         fov=70.0,
-        entity_idx=robot.idx,       # -1 or None for a static, world-fixed camera
-        link_idx_local=0,           # which link of the entity to mount on
     ),
 )
 ```
@@ -116,7 +114,7 @@ For a fixed mounting transform relative to the link, pass `offset_T`, a 4×4 hom
 import numpy as np
 
 gs.sensors.RasterizerCameraOptions(
-    # ... res, fov, entity_idx, link_idx_local as above ...
+    # ... res, fov as above ...
     offset_T=np.eye(4),  # camera pose relative to the attached link
 )
 ```
@@ -139,7 +137,7 @@ To match a real camera, pass its calibration from the fisheye module of OpenCV (
 ```python
 scale = 0.5
 gs.sensors.RasterizerCameraOptions(
-    # ... entity_idx, link_idx_local, offset_T as in the example ...
+    # ... offset_T as in the example, added with franka.get_link("hand").add_sensor(...) ...
     res=(int(1600 * scale), int(1200 * scale)),
     lens=gs.options.FisheyeLens(
         intrinsics=(

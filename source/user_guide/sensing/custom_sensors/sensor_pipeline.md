@@ -21,7 +21,7 @@ The manager organizes storage so that every sensor of one class updates in a sin
 # SensorManager.build: sort each class by entity so instances on the same
 # entity occupy a contiguous slice, then assign each sensor its cache offset.
 for sensors in self._sensors_by_type.values():
-    sensors.sort(key=lambda s: s._options.entity_idx)
+    sensors.sort(key=lambda s: s.entity_idx)
 ```
 
 Because the slice is contiguous, one kernel processes the whole class. This is why dtype is class-uniform: every instance of a class shares one dtype so the per-class slice stays a single contiguous range in one buffer. Shape, by contrast, is per-instance, so options such as a raycaster's pattern or a temperature grid's resolution can change the returned shape without breaking batching.
@@ -136,10 +136,8 @@ By default a sensor stores only the current snapshot. Set `history_length=N` and
 
 ```python
 robot = scene.add_entity(gs.morphs.URDF(file="urdf/go2/urdf/go2.urdf", links_to_keep=("FL_foot",)))
-contact = scene.add_sensor(
+contact = robot.get_link("FL_foot").add_sensor(
     gs.sensors.Contact(
-        entity_idx=robot.idx,
-        link_idx_local=robot.get_link("FL_foot").idx_local,
         history_length=4,  # keep the last 4 snapshots; index 0 is the current step
     )
 )

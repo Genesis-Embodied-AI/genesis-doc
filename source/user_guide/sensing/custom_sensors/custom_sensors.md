@@ -6,7 +6,7 @@ The base classes live in `genesis/engine/sensors/base_sensor.py`. In almost ever
 
 ## Minimal working example
 
-A complete sensor is three classes: a user-facing options dataclass, a per-class metadata container, and the sensor itself. The following proximity sensor reports the distance from an attached link to the world origin, clamped to a maximum range. It is enough to be usable through `scene.add_sensor(...)`, and it inherits every imperfection feature (noise, bias, random walk, delay, jitter, history) from `SimpleSensor`, which applies them uniformly.
+A complete sensor is three classes: a user-facing options dataclass, a per-class metadata container, and the sensor itself. The following proximity sensor reports the distance from an attached link to the world origin, clamped to a maximum range. It is enough to be usable through `link.add_sensor(...)`, and it inherits every imperfection feature (noise, bias, random walk, delay, jitter, history) from `SimpleSensor`, which applies them uniformly.
 
 ```python
 # my_plugin/options.py
@@ -90,12 +90,12 @@ The generic signature is `Sensor[OptionsT, ContextT, MetadataT, DataT]`: options
 
 ## Registration is automatic
 
-Sensors are never registered by hand. When a `Sensor` subclass names its options class as the first type parameter, `Sensor.__init_subclass__` records the pairing in `SensorManager.SENSOR_TYPES_MAP` the moment the class body runs. The user then only ever constructs the options instance and hands it to `scene.add_sensor(...)`, which resolves the sensor class, instantiates it, and returns the sensor.
+Sensors are never registered by hand. When a `Sensor` subclass names its options class as the first type parameter, `Sensor.__init_subclass__` records the pairing in `SensorManager.SENSOR_TYPES_MAP` the moment the class body runs. The user then only ever constructs the options instance and hands it to `add_sensor(...)` of a link, an entity, or the scene, which resolves the sensor class, instantiates it, and returns the sensor. The constructor of a sensor takes its options alone; from the base constructor on, the sensor reaches its manager, its metadata and shared context, and the `entity` and `link` it is attached to.
 
 That leaves two supported placements:
 
 - **In-tree (built-in sensors):** options in `genesis/options/sensors/*.py`, sensor in `genesis/engine/sensors/*.py`. Both are imported through their package `__init__`, so the pairing is registered at import.
-- **Out-of-tree (third-party plugins):** put your options and sensor in sibling submodules of one package (for example `my_plugin/options.py` and `my_plugin/sensor.py`). As long as your code imports the options module before constructing the options, the framework resolves the sensor class transparently on the first `scene.add_sensor(...)` call.
+- **Out-of-tree (third-party plugins):** put your options and sensor in sibling submodules of one package (for example `my_plugin/options.py` and `my_plugin/sensor.py`). As long as your code imports the options module before constructing the options, the framework resolves the sensor class transparently on the first `add_sensor(...)` call.
 
 :::{note}
 `__init_subclass__` also enforces the contract: a concrete sensor that declares its own options class must also declare its metadata type parameter, and any class that overrides `_post_process` must declare an intermediate buffer (see [Projecting to a different return type](#projecting-to-a-different-return-type)). Both violations raise `TypeError` at class-definition time, before any scene is built.
@@ -334,7 +334,7 @@ def _update_markers(self, markers, envs_idx):
             ),
         )
     (marker,) = markers
-    marker.pos[envs_idx] = self._link.get_pos(envs_idx, relative=False)[..., None, :]
+    marker.pos[envs_idx] = self.link.get_pos(envs_idx, relative=False)[..., None, :]
     marker.is_active[envs_idx] = self.read(envs_idx)
     return markers
 ```

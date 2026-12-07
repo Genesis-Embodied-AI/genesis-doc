@@ -31,22 +31,20 @@ go2 = scene.add_entity(
 )
 
 for link_name in foot_link_names:
-    sensor = scene.add_sensor(
+    sensor = go2.get_link(link_name).add_sensor(
         gs.sensors.ContactForce(
-            entity_idx=go2.idx,
-            link_idx_local=go2.get_link(link_name).idx_local,
             draw_debug=True,
         )
     )
 ```
 
-`entity_idx` and the entity-local `link_idx_local` bind a sensor to one link. After building and stepping, read it:
+`add_sensor()` of a link binds the sensor to that link. After building and stepping, read it:
 
 ```python
 force = sensor.read()  # shape ([n_envs,] 3), N, in the link-local frame
 ```
 
-Both `Contact` and `ContactForce` accept `filter_link_idx`, a list of **global** link indices to ignore, so the sensor reads as if those counterparts were not touching. Use it to scope a reading, for example a foot's force from the ground while excluding self-contact. `Contact` additionally has a contact `threshold`, and `ContactForce` zeroes any axis whose magnitude is below `min_force` and saturates each axis at `max_force`; see {doc}`the contact reference </api_reference/engine/sensors/contact>` for these and their defaults.
+Both `Contact` and `ContactForce` accept `filter_link_idx`, the links to ignore, so the sensor reads as if those counterparts were not touching. Use it to scope a reading, for example a foot's force from the ground while excluding self-contact. Pass `gs.indices` selectors: `gs.indices.Link.named(...)` selects links of the entity the sensor is on, and `gs.indices.Entity.named(...)` selects every link of the entities of those names. `Contact` additionally has a contact `threshold`, and `ContactForce` zeroes any axis whose magnitude is below `min_force` and saturates each axis at `max_force`; see {doc}`the contact reference </api_reference/engine/sensors/contact>` for these and their defaults.
 
 ```{figure} ../../_static/images/contact_force_sensor.png
 :alt: A Go2 quadruped standing on a ground plane, with a magenta arrow drawn at each foot showing the contact force reported by that foot's ContactForce sensor
@@ -67,10 +65,10 @@ Because `qacc` is the constraint-solved acceleration, the reading captures gravi
 The full script is [`examples/sensors/joint_torque_franka.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/examples/sensors/joint_torque_franka.py), which holds a Franka arm against a fixed wall box and plots control torque against sensed torque:
 
 ```python
-joint_torque = scene.add_sensor(
+joint_torque = franka.add_sensor(
     gs.sensors.JointTorque(
-        entity_idx=franka.idx,
-        dofs_idx_local=(0, 1, 2, 3, 4, 5, 6),  # None (default) selects all dofs
+        # The joints from the root down to the hand: the seven arm joints. Omit to select every dof.
+        dofs_idx_local=gs.indices.Joint.between(None, "hand"),
     )
 )
 
