@@ -6,10 +6,12 @@ Describe the layout once with `probe_local_pos`, a set of `(x, y, z)` offsets in
 
 Two families share this interface but estimate contact differently:
 
-- **SDF-query probes** ({py:class}`ContactProbe <genesis.options.sensors.tactile.ContactProbe>`, {py:class}`ContactDepthProbe <genesis.options.sensors.tactile.ContactDepthProbe>`, and {py:class}`KinematicTaxel <genesis.options.sensors.tactile.KinematicTaxel>`) query the signed distance from each probe to the geometry in contact with the sensor link, so they need no list of target links. An optional `filter_link_idx` (global link indices) excludes chosen counterpart links from the query. A sensor on a fixed entity does not detect other fixed entities.
-- **Point-cloud probes** ({py:class}`ElastomerTaxel <genesis.options.sensors.tactile.ElastomerTaxel>` and {py:class}`ProximityTaxel <genesis.options.sensors.tactile.ProximityTaxel>`) sample a point cloud from the meshes named in `track_link_idx` (global link indices). `ProximityTaxel` measures against those points, while `ElastomerTaxel` uses them for shear and queries the signed distance of the tracked geometry for dilation. `n_sample_points` sets the sample budget.
+- **SDF-query probes** ({py:class}`ContactProbe <genesis.options.sensors.tactile.ContactProbe>`, {py:class}`ContactDepthProbe <genesis.options.sensors.tactile.ContactDepthProbe>`, and {py:class}`KinematicTaxel <genesis.options.sensors.tactile.KinematicTaxel>`) query the signed distance from each probe to the geometry in contact with the sensor link, so they need no list of target links. An optional `filter_link_idx` excludes chosen counterpart links from the query. A sensor on a fixed entity does not detect other fixed entities.
+- **Point-cloud probes** ({py:class}`ElastomerTaxel <genesis.options.sensors.tactile.ElastomerTaxel>` and {py:class}`ProximityTaxel <genesis.options.sensors.tactile.ProximityTaxel>`) sample a point cloud from the meshes of the links that `track_link_idx` selects. `ProximityTaxel` measures against those points, while `ElastomerTaxel` uses them for shear and queries the signed distance of the tracked geometry for dilation. `n_sample_points` sets the sample budget.
 
 Readings are geometric estimates, not solver impulses, and are uncalibrated. Treat them as relative signals unless you tune the coefficients to your setup. The taxels also expose hardware-style [imperfections](#sensor-imperfections), so you can train a policy against the noise a real sensor produces. For how sensors are sampled, read back, and batched, see the {doc}`sensors overview <index>`.
+
+Both `filter_link_idx` and `track_link_idx` take `gs.indices` selectors. `gs.indices.Entity.named("cube")` selects every link of the entity named `"cube"` with the `name` argument of `scene.add_entity()`, and `gs.indices.Link.named(...)` selects links of the entity the sensor is on.
 
 :::{note}
 These tactile sensors were introduced in [Tactile Genesis: Exploring Tactile Sensors at Scale for Learning Dexterous Tasks](https://neuroagents-lab.github.io/tactile-genesis/).
@@ -49,10 +51,8 @@ Two interactive demos drive these sensors:
 The simplest probes report geometry alone. `ContactDepthProbe` returns the penetration depth at each probe in meters; `ContactProbe` thresholds that depth into a per-probe boolean.
 
 ```python
-depth_probe = scene.add_sensor(
+depth_probe = franka.get_link("left_finger").add_sensor(
     gs.sensors.ContactDepthProbe(
-        entity_idx=franka.idx,
-        link_idx_local=franka.get_link("left_finger").idx_local,
         probe_local_pos=probe_local_pos.reshape(-1, 3),
         probe_radius=0.002,
     )
@@ -82,10 +82,8 @@ F = normal_stiffness * s * n  +  normal_damping * s * v_n  -  shear_scalar * v_t
 where `n` is the contact surface normal at the probe: the SDF gradient in `"sdf"` mode, or the nearest-triangle face normal in `"raycast"` mode (see `contact_depth_query` above). `v_n` / `v_t` are the normal and tangential relative velocities. `KinematicTaxel` derives `n` from the queried geometry itself, while the point-cloud taxels below take `probe_local_normal` as the surface normal. Use `normal_exponent=1.5` for Hertzian (spherical) contact; the default `1.0` is a linear spring.
 
 ```python
-taxel = scene.add_sensor(
+taxel = franka.get_link("left_finger").add_sensor(
     gs.sensors.KinematicTaxel(
-        entity_idx=franka.idx,
-        link_idx_local=franka.get_link("left_finger").idx_local,
         probe_local_pos=probe_local_pos.reshape(-1, 3),
         probe_radius=0.002,
         normal_stiffness=5000.0,
@@ -110,14 +108,12 @@ Your browser does not support the video tag.
 `ElastomerTaxel` models a soft tactile skin without simulating deformation. Each probe reports a 3D marker displacement caused by local indentation and shear against the tracked geometry, computed with a HydroShear-style model. Use it when you want the visual "dot displacement" signal of a vision-based tactile sensor.
 
 ```python
-tactile = scene.add_sensor(
+tactile = franka.get_link("left_finger").add_sensor(
     gs.sensors.ElastomerTaxel(
-        entity_idx=franka.idx,
-        link_idx_local=franka.get_link("left_finger").idx_local,
         probe_local_pos=probe_local_pos,  # (ny, nx, 3) grid, or (N, 3)
         probe_local_normal=(0.0, -1.0, 0.0),
         probe_radius=0.002,
-        track_link_idx=(cube.base_link_idx,),  # global link idx to sense against
+        track_link_idx=gs.indices.Entity.named("cube"),  # every link of the cube
         dilate_scale=10.0,   # gain on normal indentation
         shear_scale=100.0,   # gain on tangential slip
     )
@@ -138,14 +134,12 @@ Your browser does not support the video tag.
 `ProximityTaxel` estimates per-taxel force and torque from a point cloud sampled on the tracked meshes, within a spherical sensing volume of radius `probe_radius` around each taxel. It reads before hard contact, so it captures near-touch as well as touch.
 
 ```python
-proximity = scene.add_sensor(
+proximity = pad.add_sensor(
     gs.sensors.ProximityTaxel(
-        entity_idx=pad.idx,
-        link_idx_local=0,
         probe_local_pos=probe_local_pos.reshape(-1, 3),
         probe_local_normal=(0.0, 0.0, 1.0),
         probe_radius=0.008,
-        track_link_idx=(obj.base_link_idx,),
+        track_link_idx=gs.indices.Entity.named("obj"),
         n_sample_points=4000,
         stiffness=200.0,
         shear_coupling=100.0,  # 0.0 disables shear, leaving only the normal channel
@@ -181,10 +175,8 @@ Spatial crosstalk requires a regular planar `(M, N, 3)` grid `probe_local_pos`; 
 ```python
 import genesis.utils.misc as misc
 
-taxel = scene.add_sensor(
+taxel = platform.add_sensor(
     gs.sensors.KinematicTaxel(
-        entity_idx=platform.idx,
-        link_idx_local=0,
         probe_local_pos=grid_positions,  # (M, N, 3) grid
         probe_radius=0.004,
         # measured-branch imperfections:

@@ -41,7 +41,7 @@ A visualization camera has its own video API, `camera.start_recording()`, which 
 For a {doc}`sensor <index>`, `sensor.start_recording` is the shortest path: it uses the sensor's own `read()` as the data function, so you only pass the recorder options.
 
 ```python
-imu = scene.add_sensor(gs.sensors.IMU(entity_idx=franka.idx))
+imu = franka.add_sensor(gs.sensors.IMU())
 imu.start_recording(gs.recorders.NPZFile(filename="out/imu_data.npz"))
 ```
 
