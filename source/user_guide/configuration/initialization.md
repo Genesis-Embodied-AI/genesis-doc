@@ -1,6 +1,6 @@
 # Initialization and backends
 
-Every Genesis World program begins with a single call to `gs.init()`. It selects the compute backend, fixes the numeric precision, seeds the random number generators, and configures logging: the global state that every scene you build afterward relies on. Call it once, before you construct a {py:class}`gs.Scene <genesis.engine.scene.Scene>` or any options object. If you skip it, the first API call raises `GenesisException: Genesis hasn't been initialized. Did you call gs.init()?`.
+Every Genesis World program begins with one call to `gs.init()`. It selects the compute backend, sets the numeric precision, seeds the random number generators, and configures logging. This is the global state that every scene you build afterward relies on. Call it once, before you construct a `gs.Scene` or any options object. If you skip it, the first API call raises `GenesisException: Genesis hasn't been initialized. Did you call gs.init()?`.
 
 ## Minimal example
 
@@ -10,7 +10,7 @@ import genesis as gs
 gs.init(backend=gs.gpu)
 ```
 
-That is all most programs need: it runs on the GPU if one is available and falls back to the CPU otherwise. `gs.init()` takes only keyword arguments, and the sections below cover the ones that come up in practice.
+This is all most programs need. It runs on the GPU if one is available and falls back to the CPU otherwise. `gs.init()` takes only keyword arguments, and the sections below cover the ones that come up in practice.
 
 ## Choosing a backend
 
@@ -24,7 +24,7 @@ The `backend` argument selects the device the physics runs on. Pass one of the b
 | `gs.amdgpu` | An AMD ROCm GPU. |
 | `gs.metal` | An Apple Silicon GPU. |
 
-Genesis World resolves `gs.gpu` (and the default `backend=None`) in order, **CUDA → AMD → Metal → CPU**, taking the first one that initializes on your machine, so `gs.gpu` is portable across hardware. With no GPU usable, `gs.gpu` falls back to the CPU and logs a warning rather than failing. With `debug=True`, the default `backend=None` selects the CPU.
+Genesis World resolves `gs.gpu` and the default `backend=None` in this order: **CUDA → AMD → Metal → CPU**. It takes the first backend that initializes on your machine. `gs.gpu` works across hardware. If no GPU is usable, `gs.gpu` falls back to the CPU and logs a warning instead of failing. With `debug=True`, the default `backend=None` selects the CPU.
 
 ```python
 gs.init(backend=gs.gpu)   # portable: use a GPU if present, else CPU
@@ -73,18 +73,22 @@ Seeding together with {ref}`deterministic mode <deterministic-mode>`, on by defa
 gs.init(backend=gs.cpu, seed=0, debug=True)
 ```
 
-`debug=True` turns on PyTorch's deterministic algorithms, disables cuDNN autotuning, and raises the log level to `DEBUG`. Use it to reproduce a bug or validate a result rather than for a production run, because deterministic kernels are considerably slower, and keep to `gs.cpu` where determinism has to hold: GPU backends support it only partially.
+`debug=True` turns on PyTorch's deterministic algorithms, disables cuDNN autotuning, and sets the log level to `DEBUG`. Use it to reproduce a bug or validate a result, not for a production run, because deterministic kernels are considerably slower. Where determinism must hold, use `gs.cpu`. GPU backends support determinism only partially.
 
 (deterministic-mode)=
 ## Deterministic mode
 
-`use_deterministic_algorithms=True` guarantees that a scene replays a rollout identically: reset it, drive it with the same inputs, and every step reproduces the previous run bit-for-bit on a given machine.
+`use_deterministic_algorithms=True` guarantees that a scene replays a rollout identically. Reset it, drive it with the same inputs, and every step reproduces the previous run bit-for-bit on a given machine.
 
 ```python
 gs.init(backend=gs.gpu, use_deterministic_algorithms=True)
 ```
 
-The default, `use_deterministic_algorithms=None`, enables the mode unless kernels use static arrays, that is with `performance_mode=True` or the `GS_ENABLE_NDARRAY=0` environment variable, in which case it stays off. Pass `False` or `True` to override it either way. The guarantee is paid for in throughput, which is why performance mode leaves it off. Left off, Genesis World may pick at runtime between implementations of the same computation that agree only to within floating-point noise, so two runs drift apart. What the mode costs depends on the scene: where throughput dominates, policy training in particular, measure your scene with `use_deterministic_algorithms=False` before deciding to keep the mode, and keep it on to compare two runs or to track down a divergence.
+The default, `use_deterministic_algorithms=None`, enables deterministic mode unless kernels use static arrays. Kernels use static arrays with `performance_mode=True` or the `GS_ENABLE_NDARRAY=0` environment variable, and in that case the mode stays off. Pass `True` or `False` to override the default either way.
+
+The guarantee is paid for in throughput, which is why performance mode leaves it off. With the mode off, Genesis World may choose at runtime between implementations of the same computation that agree only to within floating-point noise, so two runs can drift apart.
+
+The cost of the mode depends on the scene. Where throughput matters most, such as policy training, measure your scene with `use_deterministic_algorithms=False` before you decide to keep the mode on. Keep it on to compare two runs or to track down a divergence.
 
 ## Logging
 
@@ -94,11 +98,11 @@ The default, `use_deterministic_algorithms=None`, enables the mode unless kernel
 gs.init(backend=gs.gpu, logging_level="warning")  # quiet: warnings and errors only
 ```
 
-Set `logger_verbose_time=True` to prefix each log line with a full timestamp instead of the elapsed time alone. The `theme` argument (`"dark"`, `"light"`, or `"raw"`) controls how log lines are printed: `"dark"` and `"light"` color them for a terminal of that background, and `"raw"` prints plain, compact lines with no colors, banner box or emojis, for log files, continuous integration and coding agents.
+Set `logger_verbose_time=True` to prefix each log line with a full timestamp instead of the elapsed time alone. The `theme` argument (`"dark"`, `"light"`, or `"raw"`) controls how log lines are printed. `"dark"` and `"light"` color them for a terminal of that background, and `"raw"` prints plain, compact lines with no colors, banner box or emojis, for log files, continuous integration and coding agents.
 
 ## Performance mode
 
-With `performance_mode=True`, the compiler bakes static tensor shapes into its kernels for roughly 30% faster simulation, at the cost of recompiling whenever the scene changes (which can take several minutes). Leave it off for research, debugging, and interactive work; turn it on for policy training and production runs where the scene is fixed.
+With `performance_mode=True`, the compiler bakes static tensor shapes into its kernels. Simulation runs roughly 30% faster, but every change to the scene triggers a recompile that can take several minutes. Leave it off for research, debugging, and interactive work. Turn it on for policy training and production runs where the scene is fixed.
 
 ```python
 gs.init(backend=gs.gpu, performance_mode=True)  # fixed scene, maximum throughput

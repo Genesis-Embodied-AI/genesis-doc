@@ -1,6 +1,6 @@
 # Core concepts
 
-Every Genesis World program is built from the same handful of objects, and every one of them runs in two phases: you describe a scene, then you build it and step it. This page explains that object model and computation model, and then the local-versus-global indexing scheme that lets one entity address its own slice of a solver's data. It assumes you have seen the {doc}`minimal example </user_guide/getting_started/hello_genesis>`.
+Every Genesis World program is built from the same handful of objects, and every program runs in two phases: you describe a scene, then you build it and step it. This page explains the object model and the computation model. It then covers the local and global indexing scheme, which lets one entity address its own slice of a solver's data. It assumes you have seen the {doc}`minimal example </user_guide/getting_started/hello_genesis>`.
 
 ## Object model
 
@@ -8,7 +8,13 @@ Every Genesis World program is built from the same handful of objects, and every
 :alt: Diagram of the Genesis World object model, showing a scene that contains entities and a simulator, where the simulator holds physics solvers and a coupler
 ```
 
-A **scene** (see the {doc}`Scene API </api_reference/engine/scene>`) is the top-level container. It owns two things: a simulator that advances the physics, and a visualizer that draws what you see. Add everything to the scene, then build and step it.
+A **scene** (see the {doc}`Scene API </api_reference/engine/scene>`) is the top-level container. It owns two things:
+
+-  A simulator that advances the physics.
+
+- A visualizer that draws what you see. 
+
+Add everything to the scene, then build and step it.
 
 An **entity** is one object in the scene, such as a robot, a rigid body, or a body of fluid. Interact with it through its own methods and attributes rather than a global handle. Each entity is described by three pieces:
 
@@ -33,14 +39,14 @@ for i in range(1000):
     scene.step()
 ```
 
-Before `build()`, the scene is just a description. Adding entities registers their morphs, materials, and surfaces, but no simulation data exists yet. `build()` is the moment Genesis World lays out that data, allocates device memory, and just-in-time compiles the GPU kernels for this exact configuration. Because compilation depends on the data layout, the scene must be frozen first: you cannot add entities after building.
+Before `build()`, the scene is only a description. Adding entities registers their morphs, materials, and surfaces, but no simulation data exists yet. `build()` lays out that data, allocates device memory, and compiles the GPU kernels just in time for this exact configuration. Compilation depends on the data layout, so the scene must be frozen first. Note that you cannot add entities after building.
 
-`n_envs` controls parallelism. Left at `0`, the scene runs a single environment and results have no batch dimension. With `n_envs > 0`, Genesis World replicates the scene across that many parallel **environments** (**env**), and a leading batch dimension appears on every input and output. This is why shapes throughout the docs are written `([n_envs,] ...)`: the `n_envs` axis is present when you built with multiple environments and absent otherwise. See {doc}`Parallel simulation </user_guide/getting_started/parallel_simulation>`.
+`n_envs` controls parallelism. At `0`, the scene runs a single environment, and results have no batch dimension. With `n_envs > 0`, Genesis World replicates the scene across that many parallel environments (envs), and every input and output has a leading batch dimension. This is why shapes throughout the docs are written `([n_envs,] ...)`: the `n_envs` axis is present when you build with multiple environments and absent otherwise. See {doc}`Parallel simulation </user_guide/getting_started/parallel_simulation>`.
 
 Each `scene.step()` advances the simulation by one timestep `dt`. To capture or restore the full simulation at a point in time, use `scene.get_state()`, which returns a {py:class}`SimState <genesis.engine.states.solvers.SimState>`, and `scene.reset(state)`.
 
 :::{note}
-The first build of a new configuration compiles kernels on the fly and is slow. Genesis World caches them, so later runs with the same configuration start quickly. See {doc}`Hello, Genesis World </user_guide/getting_started/hello_genesis>` for the caching details.
+The first build of a new configuration compiles kernels, which is slow. Genesis World caches the compiled kernels. It later runs with the same configuration start quickly. See {doc}`Hello, Genesis World </user_guide/getting_started/hello_genesis>` for the caching details.
 :::
 
 ## Local and global indexing
@@ -49,42 +55,44 @@ A single scene often holds many entities of the same kind, and a solver stores t
 
 ### One field for the whole scene
 
-A solver keeps its state in **fields**, arrays that hold one element per particle, dof, or other unit of every entity of its kind, across all environments. For example, the particle fields of the MPM solver span the particles of *all* MPM entities in the scene. Genesis World stores those entities contiguously and remembers where each one starts, rather than tagging every element with an entity id, which would cost memory and bandwidth on every kernel that touches the field.
+A solver keeps its state in **fields**. A field is an array that holds one element per particle, dof, or other unit of every entity of its kind, across all environments. For example, the particle fields of the material point method (MPM) solver span the particles of all MPM entities in the scene.
+
+Genesis World stores these entities contiguously and records where each one starts. It does not tag each element with an entity ID, which would cost memory and bandwidth in every kernel that touches the field.
 
 ### Two views of the same data
 
-That offset scheme gives you two indexing schemes over the same array:
+The offset scheme gives you two indexing schemes over the same array:
 
-- **Local indexing:** addresses data *within* one entity, counting from zero. The first joint of a robot, or the 30th particle of a body of fluid.
-- **Global indexing:** addresses the solver's field directly, spanning every entity in the scene.
+- **Local indexing:** addresses data within one entity, counting from zero. Examples are the first joint of a robot or the 30th particle of a body of fluid.
+- **Global indexing:** addresses the solver's field directly, across every entity in the scene.
 
 ```{figure} ../../_static/images/local_global_indexing.png
 :alt: Two entities laid out contiguously in a single solver field, each entity's local indices mapping to a global range via a start offset
 ```
 
-Local indexing is the interface you use; global indexing is the layout underneath. Entity APIs convert between them for you by adding the entity's start offset, so you never handle raw global indices in normal use.
+Local indexing is the interface you use. Global indexing is the layout underneath. Entity APIs convert between them by adding the entity's start offset, so you do not handle raw global indices in normal use.
 
-For a particle entity, `set_velocity(vel)` takes velocities shaped for this entity's particles alone and writes them into the shared field, offsetting by the entity's `particle_start` (its first index in the field; `particle_end` is that plus its particle count).
+For a particle entity, `set_velocity(vel)` takes velocities shaped for that entity's particles alone. It writes them into the shared field, offset by the entity's `particle_start`, which is its first index in the field. `particle_end` is `particle_start` plus the entity's particle count.
 
-For a rigid entity, arguments named `*_idx_local` are local indices. Reading the third **degree of freedom** (**dof**) therefore takes a local index:
+For a rigid entity, arguments named `*_idx_local` are local indices. To read the third degree of freedom (dof), pass a local index:
 
 ```python
 pos = rigid_entity.get_dofs_position(dofs_idx_local=[2])  # shape ([n_envs,] 1)
 ```
 
-Internally this maps to global index `2 + rigid_entity.dof_start` before touching the solver's field. The related [entity component system (ECS)](https://en.wikipedia.org/wiki/Entity_component_system) pattern is a good companion read.
+Internally, this maps to global index `2 + rigid_entity.dof_start` before touching the solver's field. The related [entity component system (ECS)](https://en.wikipedia.org/wiki/Entity_component_system) pattern is a good companion read.
 
 ### Direct access to a field
 
-Prefer the entity APIs, such as `get_dofs_position`. They apply the offset, return batch-first tensors, and stay correct as the internals change. Go to the field itself only for a value no API yet exposes, and expect that code to be slower and more fragile.
+Prefer the entity APIs, such as `get_dofs_position`. They apply the offset, return batch-first tensors, and stay correct as the internals change. Read the field directly only for a value that no API exposes. That code is slower and more fragile.
 
-Every entity exposes its solver through `entity.solver`, whose fields are globally indexed. So a supported call like:
+Every entity exposes its solver through `entity.solver`, and the solver's fields are globally indexed. A supported call like this one:
 
 ```python
 tgt = entity.get_dofs_position()  # shape ([n_envs,] entity.n_dofs)
 ```
 
-reads the same values you would recover by slicing the solver's global field with `entity.dof_start:entity.dof_end`. For the full map from physical quantities to solver fields, see {doc}`Naming and variables </user_guide/developers/naming_and_variables>`.
+Reading the dofs this way returns the same values you would get by slicing the solver's global field with `entity.dof_start:entity.dof_end`. For the full map from physical quantities to solver fields, see Naming and variables. See {doc}`Naming and variables </user_guide/developers/naming_and_variables>`.
 
 ## See also
 
