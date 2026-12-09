@@ -6,17 +6,12 @@ The complete script is [`examples/sensors/imu_franka.py`](https://github.com/Gen
 
 ## Minimal example
 
-An IMU attaches to one link of a rigid entity. Identify the link by its owning entity and the link's local index, then read the sensor after the scene is built:
+An IMU attaches to one link of a rigid entity. Add it through that link, then read the sensor after the scene is built:
 
 ```python
 end_effector = franka.get_link("hand")
 
-imu = scene.add_sensor(
-    gs.sensors.IMU(
-        entity_idx=franka.idx,
-        link_idx_local=end_effector.idx_local,
-    )
-)
+imu = end_effector.add_sensor(gs.sensors.IMU())
 
 scene.build()
 
@@ -38,13 +33,11 @@ When `pos_offset` moves the sensor off the link's origin, Genesis World adds the
 
 ## Attaching and offsetting the sensor
 
-`entity_idx` and `link_idx_local` place the sensor on a link; `pos_offset` and `euler_offset` move and rotate it relative to that link's frame:
+The link that `add_sensor()` is called on places the sensor; `pos_offset` and `euler_offset` move and rotate it relative to that link's frame:
 
 ```python
-imu = scene.add_sensor(
+imu = end_effector.add_sensor(
     gs.sensors.IMU(
-        entity_idx=franka.idx,
-        link_idx_local=end_effector.idx_local,
         pos_offset=(0.0, 0.0, 0.15),  # meters, in the link frame
         # euler_offset=(0, 0, 0),     # extrinsic x-y-z, degrees
         draw_debug=True,              # draw acc/gyro/mag arrows in the viewer
@@ -59,10 +52,8 @@ With `draw_debug=True`, the viewer shows three arrows at the sensor: red for acc
 By default the IMU is ideal. Each of its three channels (`acc_*`, `gyro_*`, `mag_*`) accepts the same family of per-axis error parameters:
 
 ```python
-imu = scene.add_sensor(
+imu = end_effector.add_sensor(
     gs.sensors.IMU(
-        entity_idx=franka.idx,
-        link_idx_local=end_effector.idx_local,
         pos_offset=(0.0, 0.0, 0.15),
         # noise parameters
         acc_cross_axis_coupling=(0.0, 0.01, 0.02),

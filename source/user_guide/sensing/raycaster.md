@@ -21,10 +21,9 @@ scene.add_entity(gs.morphs.Plane())
 robot = scene.add_entity(gs.morphs.URDF(file="urdf/go2/urdf/go2.urdf", fixed=True))
 scene.add_entity(gs.morphs.Box(size=(0.5, 0.5, 1.0), pos=(2.0, 0.0, 0.5), fixed=True))
 
-lidar = scene.add_sensor(
+lidar = robot.add_sensor(  # mount on the robot's base link
     gs.sensors.Lidar(
         pattern=gs.sensors.SphericalPattern(),  # 360deg x 60deg fov, 128 x 64 rays
-        entity_idx=robot.idx,                   # mount on the robot's base link
         pos_offset=(0.3, 0.0, 0.1),             # meters, in the link frame
         max_range=20.0,                         # meters
         return_world_frame=True,
@@ -48,7 +47,7 @@ A pattern is a purely local description of the rays: it fixes a start point and 
 
 At each `scene.step()`, Genesis World places the pattern in the world by composing the attached link's pose with the sensor's `pos_offset` and `euler_offset`, then casts every ray against an acceleration structure built over the scene's geometry. Each ray reports the first surface it hits. A ray that hits nothing within `max_range`, or closer than `min_range`, reports `no_hit_value` (which defaults to `max_range`) so the returned tensors keep a fixed shape.
 
-Attach a sensor to a link by setting `entity_idx` and `link_idx_local`; the rays then move with that link. Leave `entity_idx` unset (or `None`) for a world-fixed sensor, in which case `pos_offset` and `euler_offset` apply in the world frame.
+Attach a sensor to a link with `link.add_sensor(...)`, or to the base link of an entity with `entity.add_sensor(...)`; the rays then move with that link. Add it with `scene.add_sensor(...)` for a world-fixed sensor, in which case `pos_offset` and `euler_offset` apply in the world frame.
 
 ## Reading data
 
@@ -141,7 +140,7 @@ class CrossPattern(gs.sensors.RaycastPattern):
             device=gs.device,
         )
 
-sensor = scene.add_sensor(gs.sensors.Lidar(pattern=CrossPattern(), entity_idx=robot.idx))
+sensor = robot.add_sensor(gs.sensors.Lidar(pattern=CrossPattern()))
 ```
 
 ## Depth cameras
@@ -149,14 +148,12 @@ sensor = scene.add_sensor(gs.sensors.Lidar(pattern=CrossPattern(), entity_idx=ro
 `gs.sensors.DepthCamera` is a raycaster with a `DepthCameraPattern`. It exposes everything a lidar does, plus `read_image()`, which reshapes the per-ray distances into a depth image:
 
 ```python
-depth_cam = scene.add_sensor(
+depth_cam = go2.add_sensor(
     gs.sensors.DepthCamera(
         pattern=gs.sensors.DepthCameraPattern(
             res=(96, 72),         # (width, height) in pixels
             fov_horizontal=90.0,  # degrees
         ),
-        entity_idx=go2.idx,
-        link_idx_local=0,
         pos_offset=(0.3, 0.0, 0.1),  # meters, in the link frame
         max_range=5.0,               # meters
         return_world_frame=True,
@@ -178,13 +175,11 @@ Running `python examples/sensors/lidar_teleop.py --pattern depth` teleoperates a
 
 ## Common options
 
-`Lidar` and `DepthCamera` share the raycaster options below (the mounting fields are common to all attached sensors):
+`Lidar` and `DepthCamera` share the raycaster options below (the offsets are common to all attached sensors):
 
 ```python
 gs.sensors.Lidar(
     pattern=pattern,
-    entity_idx=robot.idx,        # attach to this entity; omit for a world-fixed sensor
-    link_idx_local=0,            # which link of the entity to attach to
     pos_offset=(0.0, 0.0, 0.15), # meters, in the link frame
     euler_offset=(0.0, 0.0, 0.0),# extrinsic x-y-z, degrees
     min_range=0.0,               # meters; hits closer than this are dropped

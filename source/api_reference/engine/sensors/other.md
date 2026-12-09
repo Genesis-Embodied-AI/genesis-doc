@@ -2,7 +2,7 @@
 
 Three built-in sensors sit outside the contact, tactile, IMU, camera, and raycaster families: a surface-distance probe, a thermal grid, and a joint-torque sensor.
 
-Create each one from its `gs.sensors.*` options object with `scene.add_sensor()`; the call returns the sensor handle whose `read()` gives the measured value. For the attach-and-read model, batched reads, and configuration with noise, delay, and history, see the {doc}`sensors overview <index>`.
+Create each one from its `gs.sensors.*` options object with `add_sensor()` of the link or the entity it is attached to; the call returns the sensor handle whose `read()` gives the measured value. For the attach-and-read model, batched reads, and configuration with noise, delay, and history, see the {doc}`sensors overview <index>`.
 
 ## SurfaceDistanceProbe
 
@@ -22,7 +22,7 @@ Reports the nearest distance from each probe point to the mesh surfaces of a set
 
 Overlays a 3D voxel grid on one rigid link and reports the temperature of every cell, in degrees Celsius, evolving each cell from contact conduction, radiation, convection, and optional per-cell heat generation. See {doc}`the temperature grid guide </user_guide/sensing/temperature_grid>`.
 
-Supply material properties through `properties_dict`, which maps a global rigid-link index to a `TemperatureProperties` entry.
+Supply material properties through `properties_dict`, which maps a `gs.indices` link or entity selector to a `TemperatureProperties` entry, and through `default_properties` for the links that no key selects.
 
 ```{eval-rst}
 .. autoclass:: genesis.options.sensors.options.TemperatureProperties

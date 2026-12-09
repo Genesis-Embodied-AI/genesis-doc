@@ -98,6 +98,20 @@ scene = gs.Scene(
 )
 ```
 
+Two more `RigidVisOptions` fields help debug collisions and applied loads. With `external_forces=True`, the viewer draws the external forces applied to each link over the last step, such as those of `link.apply_external_force(...)`, as yellow arrows scaled like the contact forces. Torques are not drawn. With `collision_wireframe=True`, the debug view draws the triangle edges of the collision geoms, which shows how finely each one is tessellated. Only the rasterizer draws the edges, and they clutter the view of finely tessellated geoms.
+
+```python
+scene = gs.Scene(
+    rigid_options=gs.options.RigidOptions(
+        vis=gs.options.RigidVisOptions(
+            external_forces=True,
+            collision_wireframe=True,
+        ),
+    ),
+    vis_options=gs.options.VisOptions(debug=True),
+)
+```
+
 ## Command-line tools
 
 Installing Genesis World adds a `gs` command with a few subcommands, so you can open the viewer without writing a script. Run `gs` with no arguments to list them.

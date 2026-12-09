@@ -6,15 +6,14 @@ The complete script is [`examples/sensors/temperature_grid.py`](https://github.c
 
 ## Minimal example
 
-A temperature sensor attaches to one link of a rigid {doc}`entity </api_reference/engine/entity/index>`. `entity_idx` selects the entity and `link_idx_local` the link within it; `grid_size` sets the resolution as `(nx, ny, nz)`.
+A temperature sensor attaches to one link of a rigid {doc}`entity </api_reference/engine/entity/index>`: add it with `link.add_sensor(...)`, or with `entity.add_sensor(...)` for the base link. `grid_size` sets the resolution as `(nx, ny, nz)`.
 
 ```python
-temperature_sensor = scene.add_sensor(
+temperature_sensor = platform.add_sensor(
     gs.sensors.TemperatureGrid(
-        entity_idx=platform.idx,
-        link_idx_local=0,
         grid_size=(10, 10, 1),  # (nx, ny, nz) voxels over the link's local bounding box
         properties_dict=properties_dict,
+        default_properties=default_properties,
         ambient_temperature=22.0,  # degC
         convection_coefficient=0.0,  # W/(m2*K); 0.0 disables surface cooling
         draw_debug=True,
@@ -36,25 +35,25 @@ The `[n_envs,]` axis is present only when the scene is built with multiple {doc}
 
 ## Material properties
 
-Heat only flows between links that carry thermal properties. Supply these through `properties_dict`, which maps a global rigid-link index to a {py:class}`TemperatureProperties <genesis.options.sensors.options.TemperatureProperties>` entry. Key `-1` is the default applied to any link not listed explicitly; omit it and contacts with unlisted links transfer no heat at all.
+Heat only flows between links that carry thermal properties. Supply these through `properties_dict`, which maps a `gs.indices` selector to a {py:class}`TemperatureProperties <genesis.options.sensors.options.TemperatureProperties>` entry. `gs.indices.Entity.named(...)` selects every link of the entities of those names, so name the entities with the `name` argument of `scene.add_entity()`. Each link takes the properties of at most one key, and the scene raises at build time on a link that several keys select. `default_properties` applies to any link that no key selects; omit it and contacts with those links transfer no heat at all.
 
 ```python
+default_properties = gs.sensors.TemperatureProperties(  # links that no key selects
+    base_temperature=-40.0,
+    conductivity=200.0,
+    density=2000.0,
+    specific_heat=1.0,
+    emissivity=0.85,
+)
 properties_dict = {
-    -1: gs.sensors.TemperatureProperties(  # default for unlisted links
-        base_temperature=-40.0,
-        conductivity=200.0,
-        density=2000.0,
-        specific_heat=1.0,
-        emissivity=0.85,
-    ),
-    platform.base_link_idx: gs.sensors.TemperatureProperties(
+    gs.indices.Entity.named("platform"): gs.sensors.TemperatureProperties(
         base_temperature=22.0,  # room temperature
         conductivity=100.0,
         density=1000.0,
         specific_heat=0.2,
         emissivity=0.4,
     ),
-    pusher.base_link_idx: gs.sensors.TemperatureProperties(
+    gs.indices.Entity.named("pusher"): gs.sensors.TemperatureProperties(
         base_temperature=200.0,  # hot
         conductivity=1000.0,
         density=2000.0,
@@ -74,7 +73,7 @@ Each field has a fixed unit:
 | `specific_heat` | Specific heat capacity | J/(kg·K) |
 | `emissivity` | Radiative emissivity, `0`–`1` | — |
 
-`properties_dict`, `ambient_temperature`, and `convection_coefficient` are shared across every temperature sensor in the scene: Genesis World merges the dictionaries, and the last ambient and convection values set win.
+`properties_dict`, `default_properties`, `ambient_temperature`, and `convection_coefficient` are shared across every temperature sensor in the scene: Genesis World merges the dictionaries, and the last ambient and convection values set win.
 
 ## Behavior and guarantees
 

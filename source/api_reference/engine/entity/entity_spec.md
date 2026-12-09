@@ -9,9 +9,11 @@ franka_spec = gs.entities.Rigid(
     morph=gs.morphs.MJCF(file="xml/franka_emika_panda/panda.xml"),
 )
 fingers = franka_spec.select(gs.indices.Link.named("left_finger", "right_finger"))
-fingers.select(gs.indices.Geom.at(slice(1, 6))).set_friction(1.5)
+fingers.select(gs.indices.Geom.at(slice(1, 6)), per_item=True).set_friction(1.5)
 franka = scene.add_entity(spec=franka_spec)
 ```
+
+A geom ordinal counts the geoms of all the selected links together, in their order. With `per_item=True`, it counts the geoms of each link apart, so the example above selects geoms 1 to 5 of each finger.
 
 A value set on a finer level overrides one set on a coarser level: the material or the surface of the entity, then a link selection, then a geom or visual geom selection. For usage, see {doc}`/user_guide/physics/rigid_bodies` and {doc}`/user_guide/physics/beyond_rigid_bodies`.
 

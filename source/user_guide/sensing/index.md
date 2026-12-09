@@ -4,7 +4,13 @@ A sensor extracts information from a scene without modifying its physics. It mod
 
 ## Attach-and-read model
 
-Create a sensor with `scene.add_sensor()`, passing an options object from `gs.sensors`. The call returns a sensor handle you keep and read each step. Most sensors attach to a rigid link through `entity_idx` and `link_idx_local`; a few are static or bound to a whole entity.
+Create a sensor by passing an options object from `gs.sensors` to `add_sensor()` of what the sensor is mounted on. The call returns a sensor handle you keep and read each step.
+
+- `link.add_sensor(options)` attaches the sensor to a link of an entity, such as `robot.get_link("FL_foot")`.
+- `entity.add_sensor(options)` attaches it to the base link of the entity. Sensors bound to a whole entity, such as `JointTorque`, attach this way.
+- `scene.add_sensor(options)` adds a static sensor, fixed in the world.
+
+The options describe the sensor relative to the link it is mounted on, so the same options attach the same sensor to the same link of any identical entity.
 
 ```python
 import genesis as gs
@@ -14,10 +20,8 @@ scene = gs.Scene()
 scene.add_entity(gs.morphs.Plane())
 robot = scene.add_entity(gs.morphs.URDF(file="urdf/go2/urdf/go2.urdf", links_to_keep=("FL_foot",)))
 
-contact = scene.add_sensor(
+contact = robot.get_link("FL_foot").add_sensor(
     gs.sensors.Contact(
-        entity_idx=robot.idx,
-        link_idx_local=robot.get_link("FL_foot").idx_local,
         history_length=4,  # keep the last 4 snapshots; omit for the current one only
         draw_debug=True,
     )
