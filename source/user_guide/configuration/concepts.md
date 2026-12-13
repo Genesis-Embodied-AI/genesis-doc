@@ -46,7 +46,7 @@ Before `build()`, the scene is only a description. Adding entities registers the
 Each `scene.step()` advances the simulation by one timestep `dt`. To capture or restore the full simulation at a point in time, use `scene.get_state()`, which returns a {py:class}`SimState <genesis.engine.states.solvers.SimState>`, and `scene.reset(state)`.
 
 :::{note}
-The first build of a new configuration compiles kernels, which is slow. Genesis World caches the compiled kernels. It later runs with the same configuration start quickly. See {doc}`Hello, Genesis World </user_guide/getting_started/hello_genesis>` for the caching details.
+The first build of a new configuration compiles kernels, so it takes longer. Genesis World caches the compiled kernels, and later builds of the same scene configuration reuse the cache and build faster. See {doc}`Hello, Genesis World </user_guide/getting_started/hello_genesis>` for the caching details.
 :::
 
 ## Local and global indexing
@@ -84,7 +84,7 @@ Internally, this maps to global index `2 + rigid_entity.dof_start` before touchi
 
 ### Direct access to a field
 
-Prefer the entity APIs, such as `get_dofs_position`. They apply the offset, return batch-first tensors, and stay correct as the internals change. Read the field directly only for a value that no API exposes. That code is slower and more fragile.
+Getters and setters are available at the solver, entity, link, and joint levels, such as `RigidEntity.get_dofs_position`. They apply the offset, return batch-first tensors, and stay correct as the internals change. Read the field directly only for a value that no API exposes. That code is slower and more fragile.
 
 Every entity exposes its solver through `entity.solver`, and the solver's fields are globally indexed. A supported call like this one:
 

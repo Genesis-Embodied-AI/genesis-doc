@@ -38,5 +38,3 @@ Genesis World is built on a few design principles for physical AI simulation.
 Simulation trains policies, generates data, and turns computation into capability. Researchers have long been stalled because the existing simulators are hard to learn or the simulators are inaccessible. These simulators have intricate data-centric abstractions, heavy APIs, and physics that researchers cannot inspect or adapt to what they observe in the real world.
 
 Genesis World exists to change that. Our code is open, and so is our platform. We are a platform where researchers from physics simulation and robotics build a fast, physically and visually realistic virtual world together, and where the computer-graphics community's advances in simulation and rendering reach robotics instead of staying out of reach.
-
-Genesis World is developed in the open. To report a problem or propose a change, open an issue or a pull request on [GitHub](https://github.com/Genesis-Embodied-AI/genesis-world).
