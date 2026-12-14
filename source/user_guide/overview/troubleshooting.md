@@ -8,7 +8,9 @@ The rigid solver checks for errors periodically and raises a `gs.GenesisExceptio
 
 **`Invalid constraint forces causing 'nan'` or `Invalid accelerations causing 'nan'`.** The integration became unstable. Reduce `dt`, or increase `substeps` in `SimOptions`. {doc}`Tuning simulation parameters </user_guide/configuration/simulation_tuning>` explains how to choose them.
 
-**`Exceeding max number of candidate contact points`.** Increase `max_collision_pairs` in `RigidOptions`.
+**`Exceeding max number of geom pairs whose bounding boxes overlap`.** Increase `multiplier_collision_broad_phase` in `RigidOptions`.
+
+**`Exceeding max number of contact points before pruning`.** Increase `max_collision_pairs` in `RigidOptions`.
 
 **`Exceeding max number of post-pruning contact points`.** Increase `max_contacts` in `RigidOptions`.
 
