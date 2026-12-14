@@ -24,7 +24,7 @@ Detection runs in two phases each step, from a cheap approximate cull to an exac
 
 MPR and GJK both operate through a *support function* ("which vertex lies farthest along a given direction?") so they run branch-free on the GPU without face-adjacency caches. GJK additionally reports a separation distance when the geometries are apart and is the differentiable path. It is the more stable of the two and much the slower, so we default to MPR and turn GJK on automatically when the scene requires gradients. With MPR, GJK only refines a contact when MPR did not converge on it, or when the overlap of the two geoms along their frame axes shows the portal MPR found is not the minimal one. Both accelerate support queries with a precomputed support field, described [below](#support-functions). To capture flush faces rather than a single point, Genesis perturbs the pose slightly around the first contact normal and gathers the extra contacts that result.
 
-The `max_collision_pairs` option on {doc}`RigidOptions </api_reference/engine/solvers/rigid_solver>` bounds how many candidate pairs the broad phase may emit. Exceeding it at runtime halts the simulation, so raise it for scenes with dense contact.
+Two options on {doc}`RigidOptions </api_reference/engine/solvers/rigid_solver>` size the contact buffers of each environment. `max_collision_pairs` limits the number of geom pairs in contact, which also limits how many contact points the narrow phase can emit before pruning. The broad phase can emit up to `multiplier_collision_broad_phase` times as many pairs, because geoms with overlapping bounding boxes are not always in contact. If a scene exceeds either limit at runtime, the simulation halts with an error that names the option to raise.
 
 ## Reading contacts
 

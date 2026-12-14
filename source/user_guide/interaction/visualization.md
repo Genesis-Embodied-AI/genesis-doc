@@ -98,13 +98,13 @@ scene = gs.Scene(
 )
 ```
 
-Two more `RigidVisOptions` fields help debug collisions and applied loads. With `external_forces=True`, the viewer draws the external forces applied to each link over the last step, such as those of `link.apply_external_force(...)`, as yellow arrows scaled like the contact forces. Torques are not drawn. With `collision_wireframe=True`, the debug view draws the triangle edges of the collision geoms, which shows how finely each one is tessellated. Only the rasterizer draws the edges, and they clutter the view of finely tessellated geoms.
+Two more `RigidVisOptions` fields help debug collisions and applied loads. With `external_forces=True`, the default, the debug view draws the external forces and torques applied to each link over the last step, such as those that `link.apply_external_wrench(...)` applies. It draws a force as a yellow arrow along its line of action and a torque as a yellow circular arrow around its axis, both scaled like the contact forces. With `collision_wireframe=True`, the debug view draws the triangle edges of the collision geoms, which shows how finely each one is tessellated. Only the rasterizer draws the edges, and they clutter the view of finely tessellated geoms.
 
 ```python
 scene = gs.Scene(
     rigid_options=gs.options.RigidOptions(
         vis=gs.options.RigidVisOptions(
-            external_forces=True,
+            external_forces=False,  # hide the force and torque arrows
             collision_wireframe=True,
         ),
     ),
