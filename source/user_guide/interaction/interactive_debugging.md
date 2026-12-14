@@ -83,6 +83,9 @@ debug_line = scene.draw_debug_line(start=(0.5, -0.25, 0.5), end=(0.5, 0.25, 0.5)
 # Arrow from pos along vec
 debug_arrow = scene.draw_debug_arrow(pos=(1, 0, 0), vec=(0, 0, 1), radius=0.02, color=(1, 0, 0, 0.5))
 
+# Circular arrow around the axis vec, counterclockwise by the right-hand rule, with a ring radius of |vec|
+debug_circular_arrow = scene.draw_debug_circular_arrow(pos=(1, 0.5, 0.5), vec=(0, 0, 0.2), color=(0, 1, 0, 0.5))
+
 # Single sphere and a batch of spheres
 debug_sphere = scene.draw_debug_sphere(pos=(1.5, 0, 0.5), radius=0.1, color=(0, 0, 1, 0.5))
 sphere_positions = np.array([[2, 0, 0.3], [2, 0, 0.5], [2, 0, 0.7]])
@@ -110,6 +113,7 @@ The available primitives:
 |---|---|---|
 | `draw_debug_line` | A line segment | `start`, `end`, `radius`, `color` |
 | `draw_debug_arrow` | An arrow from a point along a vector | `pos`, `vec`, `radius`, `color` |
+| `draw_debug_circular_arrow` | A circular arrow around an axis, such as a torque | `pos`, `vec`, `radius`, `color` |
 | `draw_debug_sphere` / `draw_debug_spheres` | One or many spheres | `pos` / `poss`, `radius`, `color` |
 | `draw_debug_box` | An axis-aligned box | `bounds`, `color`, `wireframe`, `wireframe_radius` |
 | `draw_debug_frame` / `draw_debug_frames` | One or many coordinate frames | `T` / `Ts`, `axis_length`, `origin_size`, `axis_radius` |

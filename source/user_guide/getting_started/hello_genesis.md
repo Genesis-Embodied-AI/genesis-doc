@@ -79,7 +79,7 @@ franka = scene.add_entity(
 )
 ```
 
-Shape primitives include `Plane`, `Box`, `Cylinder`, and `Sphere`. `Terrain` builds a height-field ground (see the {doc}`terrain tutorial </user_guide/physics/terrain>`), and `Drone` loads a quadrotor from a URDF file. Supported file formats include:
+Shape primitives include `Plane`, `Box`, `Cylinder`, `Capsule`, `Sphere`, and `Ellipsoid`. `Terrain` builds a height-field ground (see the {doc}`terrain tutorial </user_guide/physics/terrain>`), and `Drone` loads a quadrotor from a URDF file. Supported file formats include:
 
 - {py:class}`gs.morphs.MJCF <genesis.options.morphs.MJCF>`: MuJoCo `.xml` models
 - {py:class}`gs.morphs.URDF <genesis.options.morphs.URDF>`: robot descriptions (`.urdf`, and `.xacro`, which is preprocessed automatically)

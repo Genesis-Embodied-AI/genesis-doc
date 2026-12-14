@@ -11,7 +11,7 @@ A robot, a rigid object, a static mesh: almost everything you put in a scene com
 | {py:class}`gs.morphs.Mesh <genesis.options.morphs.Mesh>` | `.obj`, `.stl`, `.dae`, `.glb`, `.gltf` | non-articulated meshes |
 | {py:class}`gs.morphs.USD <genesis.options.morphs.USD>` | `.usd`, `.usda`, `.usdc`, `.usdz` | Universal Scene Description stages |
 
-Shape primitives, {py:class}`gs.morphs.Plane <genesis.options.morphs.Plane>`, {py:class}`Box <genesis.options.morphs.Box>`, {py:class}`Cylinder <genesis.options.morphs.Cylinder>`, {py:class}`Sphere <genesis.options.morphs.Sphere>`, {py:class}`Terrain <genesis.options.morphs.Terrain>`, and {py:class}`Drone <genesis.options.morphs.Drone>`, need no file. See the {doc}`Hello, Genesis World </user_guide/getting_started/hello_genesis>` tutorial for a first load, {doc}`USD import </user_guide/assets/usd_import>` for USD stages, and {doc}`mesh processing </user_guide/assets/mesh_processing>` for preparing meshes.
+Shape primitives, {py:class}`gs.morphs.Plane <genesis.options.morphs.Plane>`, {py:class}`Box <genesis.options.morphs.Box>`, {py:class}`Cylinder <genesis.options.morphs.Cylinder>`, {py:class}`Capsule <genesis.options.morphs.Capsule>`, {py:class}`Sphere <genesis.options.morphs.Sphere>`, {py:class}`Ellipsoid <genesis.options.morphs.Ellipsoid>`, {py:class}`Terrain <genesis.options.morphs.Terrain>`, and {py:class}`Drone <genesis.options.morphs.Drone>`, need no file. See the {doc}`Hello, Genesis World </user_guide/getting_started/hello_genesis>` tutorial for a first load, {doc}`USD import </user_guide/assets/usd_import>` for USD stages, and {doc}`mesh processing </user_guide/assets/mesh_processing>` for preparing meshes.
 
 ```python
 franka = scene.add_entity(
