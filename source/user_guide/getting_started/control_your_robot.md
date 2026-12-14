@@ -1,10 +1,10 @@
 # Control your robot
 
-Without actuation, the arm from {doc}`hello_genesis` falls under gravity. Genesis World has a built-in [PD controller](https://en.wikipedia.org/wiki/Proportional%E2%80%93integral%E2%80%93derivative_controller) that takes a target joint position or velocity, plus a force path that bypasses it. This tutorial covers both, plus writing the joint state without going through physics. The complete script is [`examples/tutorials/control_your_robot.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/examples/tutorials/control_your_robot.py).
+Without actuation, the arm from {doc}`hello_genesis` falls under gravity. Genesis World has a built-in [PD controller](https://en.wikipedia.org/wiki/Proportional%E2%80%93integral%E2%80%93derivative_controller) that takes a target joint position or velocity, plus a force path that bypasses it. This tutorial covers both, and shows how to write the joint state directly, without going through physics. The complete script is [`examples/tutorials/control_your_robot.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/examples/tutorials/control_your_robot.py).
 
 ## Scene setup
 
-The scene is the same single-arm setup from {doc}`hello_genesis`: a ground plane and a Franka arm loaded from MJCF, simulated at `dt=0.01` s.
+The scene is the same single-arm setup as in {doc}`hello_genesis`: a ground plane and a Franka arm loaded from MuJoCo XML Format (MJCF), simulated at `dt=0.01` s.
 
 ```python
 gs.init(backend=gs.gpu)
@@ -30,13 +30,13 @@ franka = scene.add_entity(
 scene.build()
 ```
 
-Every snippet below issues its control command after the build, to hold or move the arm.
+In every snippet below, the control command comes after `scene.build()` and holds or moves the arm.
 
 ## Joints and degrees of freedom
 
-A **joint** connects two links, and a **dof** (degree of freedom) is one independent coordinate that a joint contributes. On the Franka arm the two line up: 7 revolute arm joints and 2 prismatic gripper joints, each carrying a single dof, make a 9-dof articulated body. Other joint types carry more, so a free joint contributes 6 dofs and a ball joint 3.
+A **joint** connects two links. A degree of freedom (**dof**) is one independent coordinate that a joint contributes. On the Franka arm, each joint contributes one dof: 7 revolute arm joints and 2 prismatic gripper joints make a 9-dof articulated body. Other joint types contribute more. A free joint contributes 6 dofs, and a ball joint contributes 3.
 
-The distinction matters because every control method addresses dofs by index. Start by mapping the joint names in the MJCF/URDF file to the dof indices the solver assigned them:
+The distinction matters because every control method addresses dofs by the index. Start by mapping the joint names in the MJCF/URDF file to the dof indices the solver assigned them:
 
 ```python
 joints_name = (
@@ -53,11 +53,17 @@ joints_name = (
 motors_dof_idx = [franka.get_joint(name).dofs_idx_local[0] for name in joints_name]
 ```
 
-`dofs_idx_local` is the dof index relative to this entity, and each single-dof joint exposes a one-element list, hence the `[0]`. Use `joint.dofs_idx` when you need the dof's global index within the scene.
+`dofs_idx_local` is the dof index relative to this entity, and each single-dof joint exposes a one-element list; hence, the `[0]`. Use `joint.dofs_idx` when you need the dof's global index within the scene.
 
 ## Control gains
 
-Position and velocity control run through a PD controller with two gains. `kp` (stiffness) scales the force by the distance to the target, and `kv` (damping) opposes the motion in proportion to the current velocity, which keeps the dof from overshooting. Genesis World parses both from the MJCF or URDF file when the model provides them, but setting them explicitly makes the behavior reproducible. `set_dofs_force_range` caps the controller's output.
+Position and velocity control run through a PD controller with two gains:
+
+- `kp` (stiffness) scales the force by the distance to the target.
+
+-  `kv` (damping) opposes the motion in proportion to the current velocity, which keeps the dof from overshooting. 
+
+Genesis World reads both gains from the MJCF or URDF file when the model provides them. Set them explicitly to make the behavior reproducible. `set_dofs_force_range` caps the controller's output.
 
 ```python
 franka.set_dofs_kp(
@@ -75,16 +81,17 @@ franka.set_dofs_force_range(
 )
 ```
 
-These methods share the pattern used throughout the control API: a tensor of values paired with the dof indices they apply to, lining up element by element.
+These methods share one pattern, used throughout the control API: you pass a tensor of values and the dof indices they apply to, and the two line up element.
 
 ## Setting state versus controlling
 
-`set_*` and `control_*` look similar and do different things.
+`set_*` and `control_*` look similar but do different things:
 
-- `set_*` writes the robot state directly, without consulting the dynamics. The dof lands on the requested value in a single step.
-- `control_*` sends a target to the controller, which produces forces that move the robot toward it over several steps, respecting the dynamics and the force range set above.
+- `set_*` writes the robot state directly, without consulting the dynamics. The dof reaches the requested value in a single step.
 
-Use `set_dofs_position` to reset an episode or place a robot at a starting configuration, and keep it out of a control loop. On a rigid entity, `set_dofs_position` also zeros the velocities of all the entity's dofs by default (`zero_velocity=True`), so the robot starts from rest. Pass `zero_velocity=False` to keep them:
+- `control_*` sends a target to the controller. The controller produces forces that move the robot toward the target over several steps, within the dynamics and the force range set above.
+
+Use `set_dofs_position` to reset an episode or place a robot at a starting configuration. Do not use it in a control loop. On a rigid entity, `set_dofs_position` also zeros the velocities of all the entity's dofs by default (`zero_velocity=True`), so the robot starts from rest. Pass `zero_velocity=False` to keep them:
 
 ```python
 for i in range(150):
@@ -110,7 +117,7 @@ franka.control_dofs_position(
 )
 ```
 
-Different dofs can run under different control modes at the same time, because passing a subset of indices leaves the remaining dofs on their previous command. Here the first dof follows a velocity target while the rest stay under position control:
+Different dofs can run under different control modes at the same time. If you pass a subset of indices, the remaining dofs keep their previous command. Here the first dof follows a velocity target, and the rest stay under position control.
 
 ```python
 # control first dof with velocity, and the rest with position
@@ -124,7 +131,7 @@ franka.control_dofs_velocity(
 )
 ```
 
-`control_dofs_force` applies a torque (or force, for prismatic dofs) directly, skipping the PD controller. Commanding zero force lets gravity take over and the arm falls:
+`control_dofs_force` applies a torque directly, or a force for prismatic dofs, and skips the PD controller. If you command zero force, gravity takes over and the arm falls:
 
 ```python
 franka.control_dofs_force(
@@ -135,16 +142,24 @@ franka.control_dofs_force(
 
 ## Reading forces back
 
-Two accessors report the forces at each dof after a step:
+Three accessors report the forces at each dof after a step:
 
 ```python
 # force applied by the controller
 print("control force:", franka.get_dofs_control_force(motors_dof_idx))
 # control force plus passive forces, minus bias forces
 print("internal force:", franka.get_dofs_force(motors_dof_idx))
+# force delivered at the actuator output, after gearbox losses
+print("actuator force:", franka.get_dofs_actuator_force(motors_dof_idx))
 ```
 
-Both report the force over the last step. `get_dofs_control_force` is the force the controller applied, computed from the target and gains under position or velocity control, equal to your input under force control, and clamped to the force range of the dof. A target set since the last step shows only in the force of the next step. `get_dofs_force` adds the passive damping and stiffness forces to that control force and subtracts the bias forces of gravity, Coriolis and centrifugal effects. It leaves out constraint, contact and external forces.
+These methods report the force over the last step:
+
+- `get_dofs_control_force:`the force the controller applied. Under position or velocity control, it is computed from the target and gains. Under force control, it equals your input. It is clamped to the dof's force range. A target set since the last step shows only in the next step's force. 
+
+- `get_dofs_force:` the control force plus the passive damping and stiffness forces, minus the bias forces of gravity, Coriolis, and centrifugal effects. It excludes constraint, contact, and external forces.
+
+-  `get_dofs_actuator_force: `the effort the actuator delivers to the dof after gearbox losses. It is the control force minus the armature inertia load, plus the friction loss and passive damping.
 
 Running the full example produces this sequence:
 
@@ -155,7 +170,7 @@ Video: the Franka arm cycling through position, velocity, and force control.
 
 ## Applying external forces
 
-The `control_*` methods act in joint space, through the dofs. Sometimes you want to push or twist a link directly in Cartesian space instead: a thruster, wind, a scripted tug on a payload, or a disturbance to see how a controller recovers. A link takes a **wrench**, a linear force and a torque together, through `apply_external_wrench`.
+The `control_*` methods act in joint space, through the dofs. Sometimes you need to push or twist a link directly in Cartesian space instead. Examples include a thruster, wind, a scripted tug on a payload, or a disturbance to test how a controller recovers. To apply a **wrench** to a link, a linear force and a torque together, use `apply_external_wrench`.
 
 A wrench lasts for a single step and is then cleared, so reapply it on every step you want it active:
 
@@ -168,21 +183,23 @@ for i in range(150):
     scene.step()
 ```
 
-Both components are optional, and `apply_external_force` and `apply_external_torque` are shortcuts for the one-sided cases. Forces are in newtons and torques in newton-meters. To drive many links in one call, `RigidEntity.apply_links_external_wrench` and `RigidSolver.apply_links_external_wrench` take the same arguments plus the link indices (`links_idx_local` on the entity, scene-level `links_idx` on the solver), with force and torque of shape `([n_envs,] n_links, 3)`.
+Both components are optional. `apply_external_force` and `apply_external_torque` are shortcuts for applying only a force or only a torque. Forces are in newtons and torques in newton-meters (N·m). 
 
-Three arguments decide where the wrench acts and in which coordinates it is read:
+To drive many links in one call, use `RigidEntity.apply_links_external_wrench` or `RigidSolver.apply_links_external_wrench`. They take the same arguments, plus the link indices: `links_idx_local` on the entity and the scene-level `links_idx` on the solver. Force and torque have shape `([n_envs,] n_links, 3)`.
 
-- **`ref`:** the reference frame, either `gs.link_ref_frame.link_origin` (default) or `gs.link_ref_frame.link_COM`, the link's center of mass. It selects the frame the input coordinates are expressed in, and the point the force acts at when you give no `pos`.
-- **`local`:** by default the wrench is expressed in world coordinates. Set `local=True` to express it in the reference frame's own coordinates instead, so the force rotates with the link.
-- **`pos`:** the point the linear force acts at, which sets the moment arm of the torque it induces. With `local=True` it is an offset from the reference frame's origin, so the point follows the link as it moves. Otherwise it is a world position. A torque acts the same wherever it is applied, so `pos` requires a force.
+Three arguments decide where the wrench acts and which coordinates it uses:
 
-Applying a force away from the center of mass is what makes a body swing rather than translate. The viewer's {doc}`mouse interaction plugin </user_guide/interaction/viewer_plugin>` works this way: it pulls at the point you grabbed, and the moment about the center of mass turns the body to follow the cursor.
+- **`ref`**: the reference frame, either `gs.link_ref_frame.link_origin` (default) or `gs.link_ref_frame.link_COM`, the link's center of mass. It sets the frame that the input coordinates are expressed in. When you give no `pos`, it also sets the point where the force acts.
+- **`local`**: by default, the wrench is expressed in world coordinates. Set `local=True` to express it in the reference frame's own coordinates, so the force rotates with the link.
+- **`pos`**: the point where the linear force acts. It sets the moment arm of the torque the force induces. With `local=True`, `pos` is an offset from the reference frame's origin, so the point follows the link as it moves. Otherwise, `pos` is a world position. A torque has the same effect wherever it is applied, so `pos` requires a force.e.
+
+A force applied away from the center of mass makes a body rotate as well as translate.  The viewer's {doc}`mouse interaction plugin </user_guide/interaction/viewer_plugin>` works this way. It pulls at the point you grabbed, and the moment about the center of mass turns the body to follow the cursor.
 
 ## Pick and place with a suction cup
 
-An industrial suction gripper behaves like an instant rigid grasp, which you reproduce by welding two links together for the duration of the grasp. The rigid solver exposes `add_weld_constraint` and `delete_weld_constraint`, each taking the two link indices to attach or detach. The runnable version is [`examples/rigid/suction_cup.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/examples/rigid/suction_cup.py), which moves the end-effector above a cube, welds them, transports the cube, and releases it.
+An industrial suction gripper behaves like an instant rigid grasp. To reproduce it, weld two links together for the duration of the grasp. The rigid solver provides `add_weld_constraint` and `delete_weld_constraint`, which each take the two link indices to attach or detach. The runnable version is [`examples/rigid/suction_cup.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/examples/rigid/suction_cup.py). It moves the end-effector above a cube, welds the two together, carries the cube, and releases it.
 
-Move to a pose above the cube using {doc}`inverse kinematics </user_guide/robot_control/inverse_kinematics_motion_planning>`, then activate the "suction" by welding the cube's link to the gripper's `hand` link:
+Move to a pose above the cube using {doc}`inverse kinematics </user_guide/robot_control/inverse_kinematics_motion_planning>`. Then activate the suction by welding the cube's link to the gripper's `hand` link:
 
 ```python
 # ... arm moved above the cube via inverse_kinematics + control_dofs_position ...
@@ -192,14 +209,14 @@ link_franka = franka.get_link("hand").idx
 rigid.add_weld_constraint(link_cube, link_franka)
 ```
 
-While the weld is active the cube tracks the gripper, so transporting it means sending more IK targets. Releasing is a single call:
+While the weld is active, the cube follows the gripper. To move the cube, send more IK targets. To release it, make one call:
 
 ```python
 rigid.delete_weld_constraint(link_cube, link_franka)
 ```
 
 :::{note}
-The weld is an ideal rigid attachment: it fixes the relative pose of the two links and models neither compliance nor a grasp-force limit. For a physically grounded grasp, control the gripper fingers against the object instead.
+The weld is an ideal rigid attachment. It fixes the relative pose of the two links, and it models neither compliance nor a grasp-force limit. For a physically grounded grasp, control the gripper fingers against the object instead.
 :::
 
 ## See also
