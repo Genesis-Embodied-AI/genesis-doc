@@ -35,7 +35,7 @@ robot.set_links_COM(
 
 The three methods differ in what they modify:
 
-- **`set_friction_ratio`:** multiplies each geom's base friction coefficient by the supplied factor, shape `(n_envs, n_links)`. It scales rather than replaces, so a ratio of `1.0` leaves the model's friction unchanged. To set an absolute coefficient for the whole entity instead, use `set_friction(friction)`, which takes a single float and requires it in the range `[1e-2, 5.0]` for stability.
+- **`set_friction_ratio`:** multiplies each geom's base friction coefficient by the supplied factor, shape `(n_envs, n_links)`. It scales rather than replaces, so a ratio of `1.0` leaves the model's friction unchanged. To set an absolute coefficient for the whole entity instead, use `set_friction(friction)`, which takes a single float and requires it in the range `[0.0, 5.0]` for stability.
 - **`set_links_mass`:** sets the mass of each link in kg, shape `(n_envs, n_links)`, and leaves its inertia as authored. It takes the mass itself, which is why the example reads the model's masses back with `get_links_mass` and writes scaled ones.
 - **`set_links_COM`:** sets the center of mass of each link in meters, shape `(n_envs, n_links, 3)`, as an offset in the link's local frame. It takes the position itself too, so the example shifts what `get_links_COM` returns.
 

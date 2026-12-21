@@ -113,7 +113,9 @@ scene = gs.Scene.load(
 What a description carries is what travels, and `export` tells you about the rest:
 
 - **Refused, by name:** anything that alters the simulation and that a description leaves out, since a file without it would restore other physics: an emitter and a force field.
-- **Written without, with a warning naming it:** what observes or draws the simulation rather than shaping it. A camera, a sensor, a callback Genesis World calls at every step, a texture read from an HDR or EXR file, and the visual vertices an entity was given at runtime. Add those back on the loaded scene. A recorder is left out without a warning.
+- **Written without, with a warning naming it:** a camera added with `scene.add_camera()`, a callback Genesis World calls at every step, a texture read from an HDR or EXR file, and the visual vertices or dynamic textures an entity was given at runtime. Add those back on the loaded scene. A recorder is left out without a warning.
+
+`export` writes each sensor with its options and the entity or link it is mounted on, so the loaded scene has the same sensors.
 
 ## Checkpointing a built scene
 
@@ -136,7 +138,7 @@ for _ in range(50):
 scene.__setstate__(checkpoint)  # back to step 100, and the next 50 steps land where they did
 ```
 
-A restore also restarts what surrounds the state, as a reset does: the autograd graph of the rollout, the sensors, and the recorders forget the run that led there, and the viewer redraws. The simulated time of each environment comes back as recorded, since it is state. A differentiable scene carries the gradients of its arrays along, so a checkpoint taken after a backward pass restores them.
+A restore also brings back the cached readings, the history, and the noise state of each sensor, so the restored scene reads the same sensor values as the original. Like a reset, it clears the autograd graph of the rollout, restarts the recorders, and redraws the viewer. The simulated time of each environment comes back as recorded, since it is state. A differentiable scene carries the gradients of its arrays along, so a checkpoint taken after a backward pass restores them.
 
 ## Checkpoint and trajectory files
 

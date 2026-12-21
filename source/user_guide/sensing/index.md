@@ -48,15 +48,16 @@ Set `history_length=N` on the options to keep the last `N` snapshots, stacked al
 
 Sensors run across parallel environments. A returned tensor carries a leading batch axis, written `([n_envs,] ...)`: the `[n_envs,]` bracket is present when the scene is built with multiple environments and absent otherwise. The example above reads shape `(16, 4, 1)`: 16 environments, 4 history steps, 1 contact bin.
 
-For high-throughput training or logging, read every sensor of a class at once with `scene.read_sensors()` (or `entity.read_sensors()` to scope it to one entity). Each returns a `dict` keyed by a sensor-type tag, `gs.sensors.types.<Name>`, mapping to one batched tensor per class. The last axis is a flat concatenation of every sensor of that class; for sensors that return a `NamedTuple`, the fields are packed in field order (an {doc}`imu` contributes `lin_acc + ang_vel + mag = 9` scalars). The history axis is present whenever any sensor in the class was created with `history_length > 0`.
+For high-throughput training or logging, read every sensor of a type at once with `scene.read_sensors()` (or `entity.read_sensors()` to scope it to one entity). Each returns a `dict` keyed by a sensor-type tag, `gs.sensors.types.<Name>`. Each value has the same structure as the result of `read()` on one sensor of that type: a tensor, or a `NamedTuple` of tensors for a sensor such as the {doc}`imu`. Each tensor stacks the sensors of the type along a new axis, with shape `([n_envs,] [history,] n_sensors, *reading_shape)`. The history axis is present whenever any sensor of the type was created with `history_length > 0`. Pass `is_ground_truth=True` to read the noiseless values instead.
 
 ```python
-data = scene.read_sensors()  # dict[sensor-type tag, tensor]
+data = scene.read_sensors()  # dict[sensor-type tag, tensor or NamedTuple]
 
-# No history on the IMU class: shape ([n_envs,] n_imus * 9).
+# No history on the IMU type: each field has shape ([n_envs,] n_imus, 3).
 imu_batch = data[gs.sensors.types.IMU]
+lin_acc = imu_batch.lin_acc
 
-# history_length=4 on the Contact sensor above: shape ([n_envs,] 4, n_contacts).
+# history_length=4 on the Contact sensor above: shape ([n_envs,] 4, n_contacts, 1).
 contact_batch = data[gs.sensors.types.Contact]
 ```
 

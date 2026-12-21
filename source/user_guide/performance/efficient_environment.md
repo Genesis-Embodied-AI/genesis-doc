@@ -32,7 +32,7 @@ self.dof_pos = self.robot.get_dofs_position(self.motors_dof_idx)  # shape (n_env
 self.dof_vel = self.robot.get_dofs_velocity(self.motors_dof_idx)
 ```
 
-The common rigid-entity reads used on the hot path are `get_pos` / `get_quat` (base-link world pose), `get_vel` / `get_ang` (base-link linear and angular velocity), and `get_dofs_position` / `get_dofs_velocity` (per-dof state). For sensor outputs, prefer the bulk `scene.read_sensors()` or `entity.read_sensors()` over per-sensor `sensor.read()` when you observe many sensors at once: one batched tensor per sensor class amortizes better than N separate calls.
+The common rigid-entity reads used on the hot path are `get_pos` / `get_quat` (base-link world pose), `get_vel` / `get_ang` (base-link linear and angular velocity), and `get_dofs_position` / `get_dofs_velocity` (per-dof state). For sensor outputs, prefer the bulk `scene.read_sensors()` or `entity.read_sensors()` over per-sensor `sensor.read()` when you observe many sensors at once: one call returns a batched value for each sensor type, which costs less than N separate calls.
 
 ## Pre-allocate buffers, write in place
 
