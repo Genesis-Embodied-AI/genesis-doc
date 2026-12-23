@@ -93,7 +93,7 @@ franka = scene.add_entity(
 )
 ```
 
-Shape primitives include `Plane`, `Box`, `Cylinder`, and `Sphere`. `Terrain` builds a height-field ground (see the {doc}`terrain tutorial </user_guide/physics/terrain>`), and `Drone` loads a quadrotor from a URDF file. 
+Shape primitives include `Plane`, `Box`, `Cylinder`, `Capsule`, `Sphere`, and `Ellipsoid`. `Terrain` builds a height-field ground (see the {doc}`terrain tutorial </user_guide/physics/terrain>`), and `Drone` loads a quadrotor from a URDF file.
 
 Genesis World supports these file formats:
 

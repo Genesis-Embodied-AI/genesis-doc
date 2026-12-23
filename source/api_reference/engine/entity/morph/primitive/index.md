@@ -1,6 +1,6 @@
 # Primitive
 
-Primitive morphs are parametric shapes: box, sphere, cylinder, and plane. Use them for quick geometry without an external mesh file.
+Primitive morphs are parametric shapes: box, sphere, ellipsoid, cylinder, capsule, and plane. Use them for quick geometry without an external mesh file.
 
 ```{toctree}
 :titlesonly:
@@ -9,6 +9,8 @@ Primitive morphs are parametric shapes: box, sphere, cylinder, and plane. Use th
 primitive
 box
 sphere
+ellipsoid
 cylinder
+capsule
 plane
 ```
