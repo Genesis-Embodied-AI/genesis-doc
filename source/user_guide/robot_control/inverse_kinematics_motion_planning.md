@@ -8,7 +8,7 @@ The complete script is [`examples/tutorials/IK_motion_planning_grasp.py`](https:
 :alt: A Franka arm positioned above a small cube on the ground plane, viewed in the Genesis World viewer.
 ```
 
-Motion planning runs on the sampling-based planners built into Genesis World, so the example needs no extra dependency. See {doc}`path_planning` for the planners and their parameters.
+Motion planning runs on the planner built into Genesis World, so the example needs no extra dependency. See {doc}`path_planning` for the planner and its parameters.
 
 ## Scene and robot setup
 
@@ -73,15 +73,15 @@ qpos[-2:] = 0.04  # open gripper, meters per finger
 
 ## Planning a path to the configuration
 
-IK gives a goal configuration but not how to get there. `plan_path` finds a collision-free trajectory from the current configuration to `qpos_goal` and returns a tensor of waypoints, one per simulation step:
+IK gives a goal configuration but not how to get there. `plan_path` finds a collision-free trajectory from the current configuration to `qpos_goal` and returns it as a `PlannerPath`, whose `qpos` field holds the waypoints. With `num_waypoints=200`, the planner resamples the trajectory to 200 waypoints:
 
 ```python
 path = franka.plan_path(
     qpos_goal=qpos,
-    num_waypoints=200,  # 200 steps at dt=0.01 s -> 2 s of motion
+    num_waypoints=200,
 )
 
-for waypoint in path:
+for waypoint in path.qpos:
     franka.control_dofs_position(waypoint)
     scene.step()
 
@@ -93,7 +93,7 @@ for i in range(100):
 Executing the path steps the simulation once per waypoint. The extra 100 steps at the end matter: the PD controller leaves the arm trailing its commanded target by a small error, and stepping a little longer lets it converge onto the last waypoint before the next phase begins.
 
 :::{tip}
-`scene.draw_debug_path(path, franka)` visualizes the planned trajectory in the viewer, and `scene.clear_debug_object(...)` removes it afterward. The example uses both to render the path while the arm follows it.
+`scene.draw_debug_path(path.qpos, franka)` visualizes the planned trajectory in the viewer, and `scene.clear_debug_object(...)` removes it afterward. The example uses both to render the path while the arm follows it.
 :::
 
 ## Grasping and lifting
@@ -139,5 +139,5 @@ The fingers stay under force control from the grasp step, so the cube rises with
 
 - {doc}`advanced_ik`: multi-link IK, parallel IK, forward kinematics and the Jacobian.
 - {doc}`/user_guide/physics/dynamic_equality_constraints`: weld and screw constraints added at runtime.
-- {doc}`path_planning`: collision-free motion planning with RRT.
+- {doc}`path_planning`: collision-free motion planning to a joint or Cartesian goal.
 - {doc}`/user_guide/getting_started/control_your_robot`: position, velocity, and force control in depth.

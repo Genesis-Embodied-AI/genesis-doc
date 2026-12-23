@@ -32,7 +32,7 @@ Every surface is a physically based (PBR) material; the classes differ only in t
 | {py:class}`gs.surfaces.Water <genesis.options.surfaces.Water>` | Glass tuned for water | `ior=1.2`, `roughness=0.2` |
 | {py:class}`gs.surfaces.Emission <genesis.options.surfaces.Emission>` | Emits light; used as a light source | — |
 
-{py:class}`Iron <genesis.options.surfaces.Iron>`, {py:class}`Gold <genesis.options.surfaces.Gold>`, {py:class}`Copper <genesis.options.surfaces.Copper>`, and {py:class}`Aluminium <genesis.options.surfaces.Aluminium>` are shortcuts for `Metal` with the matching `metal_type`. The full set of `metal_type` values is `"aluminium"`, `"gold"`, `"copper"`, `"brass"`, `"iron"`, `"titanium"`, `"vanadium"`, and `"lithium"`, each carrying its own index of refraction.
+{py:class}`Iron <genesis.options.surfaces.Iron>`, {py:class}`Gold <genesis.options.surfaces.Gold>`, {py:class}`Copper <genesis.options.surfaces.Copper>`, and {py:class}`Aluminium <genesis.options.surfaces.Aluminium>` are shortcuts for `Metal` with the matching `metal_type`. `metal_type` takes a member of `gs.METAL_TYPE` or its lowercase name. The names are `"aluminium"`, `"gold"`, `"copper"`, `"brass"`, `"iron"`, `"titanium"`, `"vanadium"`, and `"lithium"`, each carrying its own index of refraction.
 
 ```python
 # both spheres are gold; the second spells out what the shortcut sets
@@ -63,6 +63,21 @@ Genesis World treats a fourth color component as opacity, so `color=(r, g, b, a)
 # 50% transparent glossy plastic
 gs.surfaces.Smooth(color=(1.0, 1.0, 1.0, 0.5))
 ```
+
+The `opacity` argument of `Default`, the plastics, and `Metal` takes either a float or an opacity mode. A float in `[0, 1]` multiplies the alpha of the diffuse or emissive texture. An opacity mode decides whether the renderer draws the surface as opaque or as transparent, and the choice holds for the lifetime of the surface. Pass `gs.OPACITY_MODE.OPAQUE` or `gs.OPACITY_MODE.TRANSPARENT`, or the strings `"opaque"` and `"transparent"`:
+
+```python
+# opaque, whatever alpha the color or texture carries
+gs.surfaces.Default(color=(1.0, 1.0, 1.0, 0.5), opacity="opaque")
+
+# drawn as transparent, with the alpha of the texture unchanged
+gs.surfaces.Default(
+    diffuse_texture=gs.textures.ImageTexture(image_path="textures/checker.png"),
+    opacity="transparent",
+)
+```
+
+With `"opaque"`, Genesis World discards the alpha of the textures. With `"transparent"`, it keeps that alpha, even when every pixel is opaque. On a `DynamicTexture` (see [Changing a texture at runtime](#changing-a-texture-at-runtime)), the mode applies to every image the texture shows.
 
 ## Textures
 
