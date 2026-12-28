@@ -41,6 +41,8 @@ Armature matters most for small, fast links such as fingers and the distal joint
 | Velocity gain | `set_dofs_kv` | Force per unit of velocity error. |
 | Force range | `set_dofs_force_range` | Lower and upper bound on the actuator force, in N·m or N. The controller output is clipped to it. |
 
+A dof whose controller reaches a bound of the force range applies that force whatever its gains. With a high `kv` and a small inertia, the force can then oscillate between the two bounds. If it does, raise the armature of the dof or lower the timestep.
+
 `control_dofs_force` skips the PD controller and applies the force directly, still clipped to the force range. {doc}`Control your robot </user_guide/getting_started/control_your_robot>` shows the three control modes together.
 
 For actuators that a PD controller does not describe, `set_dofs_act_gain` and `set_dofs_act_bias` set a general affine actuator: the force is the gain times the command, plus a bias made of a constant term, a position term, and a velocity term. `set_dofs_kp` and `set_dofs_kv` write into these same values, so a call to `set_dofs_kp` after `set_dofs_act_gain` resets the actuator to a PD controller.

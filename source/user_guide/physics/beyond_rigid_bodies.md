@@ -115,7 +115,7 @@ Skinning a flat 2D cloth mesh can produce degenerate barycentric weights, which 
 
 ## SPH: free-surface liquids
 
-Smoothed-Particle Hydrodynamics is a purely Lagrangian (particle-only) solver aimed at liquids. Use SPH when you want fluid governed by physical parameters (rest density `rho` in kg/m³, viscosity `mu`, and surface tension `surface_tension` in N/m) rather than the coarser liquid model MPM provides.
+Smoothed-Particle Hydrodynamics is a purely Lagrangian (particle-only) solver aimed at liquids. Use SPH when you want fluid governed by physical parameters (rest density `rho` in kg/m³, kinematic viscosity `mu` in m²/s, and surface tension `surface_tension` in N/m) rather than the coarser liquid model MPM provides.
 
 Turning a rigid block into water is one line: give it an SPH liquid material. Tune the flow with its parameters:
 
@@ -137,7 +137,7 @@ An SPH liquid block collapsing and spreading across the ground, contained within
 </video>
 
 :::{note}
-The `Liquid` material accepts a `sampler` that controls how particles fill the morph: `"regular"` (a grid lattice, the SPH default for numerical stability), `"pbs"` (physics-based sampling, which runs extra steps for a natural arrangement), or `"random"`.
+The `Liquid` material accepts a `sampler` that controls how particles fill the morph: `"regular-min-volume"` (the SPH default, a grid lattice that gives each particle at least its rest volume, so the liquid does not start compressed), `"regular"` (a grid lattice fitted to the bounds of the morph, even if this compresses the liquid), `"pbs"` (physics-based sampling, which runs extra steps for a natural arrangement), or `"random"`.
 :::
 
 ## See also

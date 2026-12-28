@@ -2,38 +2,69 @@
 
 Lights illuminate a rendered scene. How you add them depends on the backend:
 
-- **Rasterizer (and the viewer):** lights come from the `lights` list on `gs.options.VisOptions`, using the light classes in `gs.options.vis`. With no configuration the scene gets a single directional light, so it is lit out of the box. Set ambient fill separately through `VisOptions.ambient_light`.
+- **Rasterizer (and the viewer):** pass a light from `gs.lights` to `scene.add_light(...)` before the build. With no light declared, the scene gets a single directional light, so it is lit out of the box. Set ambient fill separately through `VisOptions.ambient_light`.
 - **RayTracer:** there are no light objects. A light is an entity with an `Emission` {doc}`surface </api_reference/engine/entity/surface/emission>`, plus the optional `SphereLight` area lights below and the mesh lights that `scene.add_mesh_light(...)` adds.
-- **BatchRenderer:** lights are added at runtime with `scene.add_light(...)`; see {doc}`renderers/batch_renderer`.
+- **BatchRenderer:** `scene.add_light(...)` takes the directional, point, and spot lights of `gs.lights`, or the keyword form specific to this renderer; see {doc}`renderers/batch_renderer`.
 
 For usage and worked examples, see {doc}`/user_guide/rendering/cameras`.
 
-## Rasterizer lights
+## Scene lights
 
-These classes populate the `lights` list on `gs.options.VisOptions` and light the rasterizer and the viewer.
-
-### `gs.options.vis.DirectionalLight`
-
-A light with parallel rays and no position, like the sun. The scene's default light is one of these.
+### `gs.lights.DirectionalLight`
 
 ```{eval-rst}
-.. autoclass:: genesis.options.vis.DirectionalLight
+.. autoclass:: genesis.options.lights.DirectionalLight
 ```
 
-### `gs.options.vis.PointLight`
-
-A light that emits from a point in space, falling off with distance.
+### `gs.lights.PointLight`
 
 ```{eval-rst}
-.. autoclass:: genesis.options.vis.PointLight
+.. autoclass:: genesis.options.lights.PointLight
 ```
 
-### `gs.options.vis.SpotLight`
-
-A light that emits within a cone from a point in space, brightest along its axis and fading out towards its edge.
+### `gs.lights.SpotLight`
 
 ```{eval-rst}
-.. autoclass:: genesis.options.vis.SpotLight
+.. autoclass:: genesis.options.lights.SpotLight
+```
+
+### `gs.lights.AreaLight`
+
+```{eval-rst}
+.. autoclass:: genesis.options.lights.AreaLight
+```
+
+## Area light shapes and beams
+
+```{eval-rst}
+.. autoclass:: genesis.options.lights.Rectangle
+.. autoclass:: genesis.options.lights.Disc
+.. autoclass:: genesis.options.lights.Sphere
+.. autoclass:: genesis.options.lights.Tube
+.. autoclass:: genesis.options.lights.BarnDoors
+.. autoclass:: genesis.options.lights.Spread
+```
+
+## Units and color temperature
+
+```{eval-rst}
+.. autoclass:: genesis.options.lights.Lux
+.. autoclass:: genesis.options.lights.Lumen
+.. autoclass:: genesis.options.lights.Candela
+.. autoclass:: genesis.options.lights.Nit
+.. autoclass:: genesis.options.lights.EV100
+.. autoclass:: genesis.options.lights.Kelvin
+```
+
+## Light handle
+
+`scene.add_light(options)` returns this handle, which changes the light after the build.
+
+```{eval-rst}
+.. autoclass:: genesis.engine.light.Light
+    :members:
+    :undoc-members:
+    :show-inheritance:
 ```
 
 ## SphereLight
@@ -46,6 +77,6 @@ A spherical area light for the `RayTracer` renderer. Pass one or more in `gs.ren
 
 ## See also
 
-- {doc}`viewer`: `VisOptions`, which holds the rasterizer light list.
+- {doc}`viewer`: `VisOptions`, which holds the ambient light and the shadow settings.
 - {doc}`renderers/raytracer`: photorealistic rendering.
 - {doc}`/api_reference/engine/entity/surface/emission`: emissive surfaces.

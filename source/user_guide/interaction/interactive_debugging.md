@@ -115,6 +115,7 @@ The available primitives:
 | `draw_debug_arrow` | An arrow from a point along a vector | `pos`, `vec`, `radius`, `color` |
 | `draw_debug_circular_arrow` | A circular arrow around an axis, for example to show a torque | `pos`, `vec`, `radius`, `color` |
 | `draw_debug_sphere` / `draw_debug_spheres` | One or many spheres | `pos` / `poss`, `radius`, `color` |
+| `draw_debug_particles` | Spheres that follow particles of an entity in every environment | `entity`, `particles_idx_local`, `radius`, `color` |
 | `draw_debug_box` | An axis-aligned box | `bounds`, `color`, `wireframe`, `wireframe_radius` |
 | `draw_debug_frame` / `draw_debug_frames` | One or many coordinate frames | `T` / `Ts`, `axis_length`, `origin_size`, `axis_radius` |
 

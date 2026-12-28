@@ -80,38 +80,65 @@ For recording sensor and simulation data (not just video) on a schedule, see {do
 
 ## Lighting
 
-The rasterizer (the viewer, and any camera added with `scene.add_camera()`) lights the scene from a list of lights on `VisOptions`. With no configuration it uses a single directional light, so scenes are lit out of the box; set `lights` to control direction, color, and intensity yourself. A rasterized camera sensor shares these lights only when a viewer is open; otherwise it uses the default light plus the lights set in its own `lights` option. The light classes live in `gs.options.vis`:
+Add each light with `scene.add_light(...)` before the build, from the light classes in `gs.lights`. The viewer, the cameras added with `scene.add_camera()`, and the {doc}`rasterizer camera sensors </user_guide/sensing/camera_sensors>` all draw the same lights. A scene that declares no light gets a single white directional light, and the first light you add replaces it:
 
 ```python
 scene = gs.Scene(
     vis_options=gs.options.VisOptions(
-        lights=[
-            gs.options.vis.DirectionalLight(
-                dir=(-1, -1, -1),  # direction the light travels, world frame
-                color=(1.0, 1.0, 1.0),  # RGB in [0, 1]
-                intensity=5.0,
-            ),
-            gs.options.vis.PointLight(
-                pos=(2.0, 0.0, 3.0),  # meters, world frame
-                color=(1.0, 0.9, 0.8),
-                intensity=8.0,
-            ),
-        ],
         ambient_light=(0.1, 0.1, 0.1),  # uniform fill so shadows are not pure black
+    ),
+)
+sun = scene.add_light(
+    gs.lights.DirectionalLight(
+        intensity=3.0,  # lux
+        dir=(-1, -1, -1),  # direction the light travels, world frame
+    ),
+)
+bulb = scene.add_light(
+    gs.lights.PointLight(
+        intensity=8.0,  # candela
+        pos=(2.0, 0.0, 3.0),  # meters, in the frame of each environment
+        color=gs.lights.Kelvin(2700),  # or RGB in [0, 1]
     ),
 )
 ```
 
-The `lights` list takes three types:
+There are four types of light:
 
-- **{py:class}`DirectionalLight <genesis.options.vis.DirectionalLight>`:** parallel rays from a fixed direction, like sunlight. Set `dir` (the direction the light travels), `color`, and `intensity`. Position does not matter.
-- **{py:class}`PointLight <genesis.options.vis.PointLight>`:** light radiating outward from a point. Set `pos`, `color`, and `intensity`.
-- **{py:class}`SpotLight <genesis.options.vis.SpotLight>`:** light shining within a cone from a point, like a torch. Set `pos`, `dir` (the axis of the cone), `color`, `intensity`, and `cutoff`, the angle in degrees between the axis and the edge of the cone.
+- **{py:class}`DirectionalLight <genesis.options.lights.DirectionalLight>`:** parallel rays from a fixed direction, like sunlight. Set `dir`, the direction the light travels. It has no position.
+- **{py:class}`PointLight <genesis.options.lights.PointLight>`:** light radiating outward from `pos`, like a bulb.
+- **{py:class}`SpotLight <genesis.options.lights.SpotLight>`:** light shining within a cone from `pos`, like a torch. The cone points along the -z axis of the light frame, so it shines straight down until you set `quat`. `inner_angle` and `outer_angle` are in degrees from the axis: the light has full brightness up to the first and fades to zero at the second.
+- **{py:class}`AreaLight <genesis.options.lights.AreaLight>`:** light emitted by a surface, whose `shape` is a `gs.lights.Rectangle`, `Disc`, `Sphere`, or `Tube`.
 
-Ambient light is a separate, uniform fill set through the `ambient_light` field rather than an entry in `lights`.
+A plain number for `intensity` is in lux for a directional light, in candela for a point or a spot light, and in nit for an area light. Wrap the number to use another unit, for example `gs.lights.Lumen(800)` for a bulb rated by its luminous flux. `dimmer` scales the intensity. To render a scene without any light but the ambient one, add a single light with `dimmer=0.0`.
+
+The rasterizer draws the shadows of the first 4 lights that cast them. Set `enable_shadows=False` on a light that needs no shadow. The shadows of an area light have hard edges, and its emitting surface is not drawn.
+
+Ambient light is a separate, uniform fill set through `VisOptions.ambient_light`.
+
+### Changing and attaching lights
+
+`scene.add_light(...)` returns a {py:class}`Light <genesis.engine.light.Light>`. After the build, its setters change the color, the dimmer, and the pose of the light, in every environment or in those that `envs_idx` selects:
+
+```python
+scene.build(n_envs=4)
+
+bulb.set_dimmer(0.5)
+bulb.set_color((1.0, 0.2, 0.2), envs_idx=[0, 2])
+bulb.set_pos((0.0, 1.0, 2.0))
+sun.set_dir((0.0, -1.0, -1.0))
+```
+
+`link.attach_light(...)` makes a light follow a link, before or after the build. `pos` and `quat` place the light in the frame of the link:
+
+```python
+box.base_link.attach_light(bulb, pos=(0.0, 0.0, 0.5))
+```
+
+An attached light refuses pose setters until you call `light.detach()`. `scene.reset()` returns every light to its values at the build, except that an attached light keeps following its link. [`examples/rendering/attached_lights.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/examples/rendering/attached_lights.py) mounts a spot light on a robot hand and an area light on a box.
 
 :::{note}
-This controls the rasterizer only. The ray tracer ignores `VisOptions.lights` and lights the scene from sources of its own: the `lights` list of sphere area lights on `gs.renderers.RayTracer(...)`, mesh lights added with `scene.add_mesh_light(...)`, its `env_surface` environment map, and any entity carrying an {py:class}`Emission <genesis.options.surfaces.Emission>` surface. See {doc}`Surfaces and textures </user_guide/rendering/surfaces_textures>`. The `BatchRenderer` backend instead takes lights through `scene.add_light(...)` before the scene is built.
+The cameras of the ray tracer ignore these lights. The ray tracer lights the scene from sources of its own: the `lights` list of sphere area lights on `gs.renderers.RayTracer(...)`, mesh lights added with `scene.add_mesh_light(...)`, its `env_surface` environment map, and any entity carrying an {py:class}`Emission <genesis.options.surfaces.Emission>` surface. See {doc}`Surfaces and textures </user_guide/rendering/surfaces_textures>`. The `BatchRenderer` backend draws a subset of the lights in `gs.lights`, described in [Batch rendering with gs-madrona](#batch-rendering-with-gs-madrona).
 :::
 
 ## Rendering backends
@@ -189,7 +216,7 @@ python examples/rigid/single_franka_batch_render.py
 
 The batch renderer runs on CUDA only, so this example has no CPU backend to fall back on.
 
-The batch renderer takes its lights through `scene.add_light(...)`, called after the scene is created and before `scene.build()`, rather than from `VisOptions`:
+The batch renderer draws the directional, point, and spot lights of `gs.lights`. It raises on an area light, a light attached to a link, a light with a `range` or a `texture`, and a light changed after the build. `scene.add_light(...)` also accepts a keyword form specific to this renderer, which can add a distance falloff:
 
 ```python
 scene.add_light(

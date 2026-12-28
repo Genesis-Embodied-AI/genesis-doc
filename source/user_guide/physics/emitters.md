@@ -10,10 +10,10 @@ The complete script is [`examples/coupling/water_wheel.py`](https://github.com/G
 import numpy as np
 import genesis as gs
 
-gs.init()
+gs.init(backend=gs.gpu)
 
 scene = gs.Scene(
-    sim_options=gs.options.SimOptions(dt=4e-3, substeps=10),
+    sim_options=gs.options.SimOptions(dt=5e-3, substeps=1),
     sph_options=gs.options.SPHOptions(particle_size=0.02),  # meters
 )
 
@@ -27,7 +27,7 @@ emitter = scene.add_emitter(
 
 scene.build()
 
-for i in range(500):
+for i in range(1000):
     emitter.emit(
         pos=(0.5, 1.0, 3.5),          # nozzle position, meters, Z-up
         direction=(0.0, 0.0, -1.0),   # aimed straight down
@@ -56,7 +56,7 @@ emitter = scene.add_emitter(
 
 ## Emit each step
 
-Emission is per-step: one `emit()` call injects one segment of the stream, and calling it every step produces continuous flow. Stop calling it and the stream stops while the already-emitted particles keep simulating.
+Emission is per-step: one `emit()` call queues one segment of the stream, which the next `scene.step()` releases. Calling it every step produces continuous flow. Stop calling it and the stream stops while the already-emitted particles keep simulating. `scene.reset()` restarts the emitter, and `scene.reset(envs_idx=...)` restarts it in the selected environments only.
 
 ```python
 emitter.emit(

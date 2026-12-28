@@ -19,28 +19,19 @@ That installs `usd-core`, which is enough to read USD files and their `UsdPrevie
 
 ## Minimal working example
 
-The following loads a refrigerator asset and steps the simulation. It downloads the asset from the Genesis World asset repository on Hugging Face on first run:
+The following loads a refrigerator asset and steps the simulation. Genesis World {ref}`downloads the asset from Hugging Face <asset-downloads>` on first run:
 
 ```python
 import genesis as gs
-from huggingface_hub import snapshot_download
 
 gs.init(backend=gs.cpu)
 
 scene = gs.Scene(show_viewer=True)
 scene.add_entity(gs.morphs.Plane())
 
-asset_path = snapshot_download(
-    repo_type="dataset",
-    repo_id="Genesis-Intelligence/assets",
-    revision="c50bfe3e354e105b221ef4eb9a79504650709dd2",
-    allow_patterns="usd/Refrigerator055/*",
-    max_workers=1,
-)
-
 entities = scene.add_stage(
     morph=gs.morphs.USD(
-        file=f"{asset_path}/usd/Refrigerator055/Refrigerator055.usd",
+        file="usd/Refrigerator055/Refrigerator055.usd",
         pos=(0, 0, 0.9),
         euler=(0, 0, 180),  # extrinsic x-y-z, degrees
     ),

@@ -19,6 +19,7 @@ Almost every component in Genesis World is configured through an **Options** cla
 | {doc}`/api_reference/engine/entity/morph/index` | `gs.morphs.*` |
 | {doc}`/api_reference/engine/entity/surface/index` | `gs.surfaces.*`, `gs.textures.*` |
 | {doc}`/api_reference/visualization/viewer` | `gs.options.ViewerOptions`, `gs.options.VisOptions` |
+| {doc}`/api_reference/visualization/lights` | `gs.lights.*` |
 | {doc}`/api_reference/visualization/renderers/index` | `gs.renderers.*` |
 | {doc}`/api_reference/engine/sensors/index` | `gs.sensors.*` |
 | {doc}`/api_reference/recording/index` | `gs.recorders.*` |

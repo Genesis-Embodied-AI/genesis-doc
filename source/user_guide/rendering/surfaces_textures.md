@@ -102,7 +102,7 @@ surface = gs.surfaces.Default(
 Set `encoding="linear"` for any map that stores data rather than a color: roughness, metallic, normal, occlusion, and opacity maps. The default `encoding="srgb"` applies gamma correction that is correct for color images but corrupts data maps. `.hdr` and `.exr` files must be loaded with `encoding="linear"`; any other encoding raises an error.
 :::
 
-Genesis World resolves an image path against your working directory first, then against the bundled asset directory (`genesis/assets`), so `"textures/checker.png"` loads the checker image that ships with the library. A loaded asset (a `.glb` or textured `.obj`, for example) brings its own surface; pass a `surface` to `add_entity` only when you want to override it.
+Genesis World resolves an image path as it does {doc}`the file of a morph </user_guide/assets/loading_assets>`, so `"textures/checker.png"` loads the checker image that ships with the library. A loaded asset (a `.glb` or textured `.obj`, for example) brings its own surface; pass a `surface` to `add_entity` only when you want to override it.
 
 ### Changing a texture at runtime
 

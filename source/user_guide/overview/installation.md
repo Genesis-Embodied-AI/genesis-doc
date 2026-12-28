@@ -53,9 +53,13 @@ To add features beyond the core physics engine, refer to the additional installa
 
 ### Surface reconstruction
 
-Genesis World renders particle-based entities, such as fluids and deformables, as smooth surfaces. It reconstructs a mesh from the internal particle representation. The default backend is [splashsurf](https://github.com/InteractiveComputerGraphics/splashsurf). It extracts a smooth surface from the particle density, but requires all particles to share one radius.
+Genesis World renders particle-based entities, such as fluids and deformables, as smooth surfaces. It reconstructs a mesh from the internal particle representation. Select the backend with `recon_backend` in the `vis` options of the particle solver, such as `gs.options.SPHOptions(vis=gs.options.ParticleVisOptions(recon_backend="splashsurf"))`:
 
-To use a different radius for each particle, set `recon_backend="levelset"` in the `vis` options of the particle solver, such as `gs.options.SPHOptions(vis=gs.options.ParticleVisOptions(recon_backend="levelset"))`. This backend wraps the union of the particle spheres at the cost of a bumpier surface. Both backends work on every platform with no extra install. `recon_backend="openvdb"` is a deprecated alias of `"levelset"`.
+- **`"surface_nets"`** (default for SPH): preserves the volume of each isolated drop. Use it for thin streams and detached drops.
+- **`"splashsurf"`** (default for MPM and PBD): gives a finer mesh for continuous surfaces with [splashsurf](https://github.com/InteractiveComputerGraphics/splashsurf), but can miss individual drops.
+- **`"levelset"`**: gives a coarser and bumpier surface, for faster previews. `"openvdb"` is a deprecated alias.
+
+Every backend works on every platform with no extra install.
 
 ### Ray-tracing renderer
 
