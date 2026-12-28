@@ -90,7 +90,7 @@ obj.vgeoms[0].vmesh.metadata["imported_as_zup"]  # False if a Y-up -> Z-up conve
 
 ## Units
 
-Genesis World is unitless and performs no unit conversions; however, all built-in defaults use **SI units**, and the API assumes the same convention:
+All built-in defaults use **SI units**, and the API assumes the same convention. Genesis World does not convert the values you pass. It converts units only on import, when a mesh file such as a COLLADA `.dae` declares its length unit: the mesh is scaled to meters.
 
 - **Length** in meters, **mass** in kilograms, **time** in seconds.
 - **Angles** in radians, with one deliberate exception. Euler angles passed to morphs are in **degrees** (see the rotation section above).

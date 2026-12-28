@@ -35,6 +35,14 @@ Genesis World resolves a morph's `file` in order:
 1. Absolute path (if provided)
 2. Relative to current working directory
 3. Genesis World assets directory
+4. Genesis World asset repository on Hugging Face, downloaded on first use
+
+These functions resolve and download the assets of Genesis World from your own code. For how downloads are approved, see {ref}`asset-downloads`.
+
+```{eval-rst}
+.. autofunction:: genesis.utils.assets.get_asset_path
+.. autofunction:: genesis.utils.assets.download_assets
+```
 
 ## See also
 

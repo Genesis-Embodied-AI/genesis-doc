@@ -115,7 +115,7 @@ franka = scene.add_entity(
 )
 ```
 
-File paths can be absolute or relative. Genesis World resolves a relative path against your working directory *and* against the bundled asset directory (`genesis/assets`). For example, `xml/franka_emika_panda/panda.xml` loads the Franka model that ships with Genesis World.
+File paths can be absolute or relative. Genesis World resolves a relative path against your working directory, then against its own assets. For example, `xml/franka_emika_panda/panda.xml` loads the Franka model, which Genesis World {ref}`downloads from Hugging Face <asset-downloads>` on first use, after asking for your approval.
 
 :::{note}
 An MJCF file specifies the joint connecting the robot's base to the world. A URDF does not. A URDF base is free (a 6-dof joint to the world) unless you pass `fixed=True`. The same applies to `gs.morphs.Mesh`.

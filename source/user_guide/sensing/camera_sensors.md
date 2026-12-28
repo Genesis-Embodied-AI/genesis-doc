@@ -87,9 +87,10 @@ gs.sensors.RasterizerCameraOptions(
     lookat=(0.0, 0.0, 0.0),
     up=(0.0, 0.0, 1.0),
     fov=60.0,              # vertical field of view, degrees
-    lights=[],             # per-camera lights, backend-specific dicts
 )
 ```
+
+The rasterizer and batch renderer cameras draw the lights added with `scene.add_light(...)`; see {doc}`/user_guide/rendering/cameras`.
 
 Backend-specific options include `near` / `far` clipping planes (rasterizer and batch renderer, meters), the fisheye `model` and `lens` (rasterizer, see {ref}`fisheye-cameras`), `model` / `spp` / `denoise` and thin-lens depth-of-field controls (ray tracer), and `use_rasterizer` (batch renderer). See the options classes in [`genesis/options/sensors/camera.py`](https://github.com/Genesis-Embodied-AI/genesis-world/blob/main/genesis/options/sensors/camera.py) for the full list and defaults.
 

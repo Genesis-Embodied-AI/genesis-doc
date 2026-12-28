@@ -15,8 +15,8 @@ A state snapshot assumes the scene it came from is already built. A scene file c
 
 A snapshot captures only the *dynamic* state: the fields that change as the simulation steps. It does not capture the scene's *structure*: the entities, their morphs, the solver options, or the number of environments. That structure is fixed by how you build the scene, and restoring a snapshot assumes it is already in place.
 
-- **`SimState`:** the object returned by `scene.get_state()`. Its `solvers` dictionary holds the state of each active solver under the name of its class, batched over environments.
-- **Dynamic state:** positions, velocities, and the internal fields each solver integrates. This is what a snapshot holds.
+- **`SimState`:** the object returned by `scene.get_state()`. Its `solvers` dictionary holds the state of each active solver under the name of its class, and its `sensors` dictionary that of each sensor type, batched over environments.
+- **Dynamic state:** positions, velocities, the internal fields each solver integrates, the warm starts of the solvers and of the coupler, and the delayed samples and noise streams of the sensors. This is what a snapshot holds.
 - **Static structure:** entities, morphs, geometry, and solver configuration. A snapshot leaves it out, and a scene file is how it travels (see below).
 
 Because structure is not part of the snapshot, a snapshot is only valid for the scene it was taken from, or one built the same way. Restoring into a scene with different entities or solver options is undefined.
@@ -119,7 +119,7 @@ What a description carries is what travels, and `export` tells you about the res
 
 ## Checkpointing a built scene
 
-A `SimState` holds what you read back as positions and velocities. A **checkpoint** holds everything a step reads from one step to the next: the reduced-space state and the control inputs, the contacts and the constraint solution, the warm-start caches, and the link and geom poses the last step derived. Stepping a restored scene therefore lands bit-for-bit where the original went, on every backend. Checkpoints, checkpoint files, and trajectories cover every solver, while a scene coupled by IPC raises when you checkpoint it.
+A `SimState` leaves out the simulated time and the model parameters, such as masses and gains: a reset sets the time back to zero and keeps the current parameters. A **checkpoint** restores both, and holds everything a step reads from one step to the next: the reduced-space state and the control inputs, the contacts and the constraint solution, the warm-start caches, and the link and geom poses the last step derived. Stepping a restored scene therefore lands bit-for-bit where the original went, on every backend. Checkpoints, checkpoint files, and trajectories cover every solver, while a scene coupled by IPC raises when you checkpoint it.
 
 The checkpoint is the pickle protocol. `scene.__getstate__()` returns a {py:class}`SceneCheckpoint <genesis.engine.scene.SceneCheckpoint>`: the scene description, the environment layout the scene was built with, and the arrays of every solver, copied where they live, so a save and a restore within one process stay on the device. `scene.__setstate__(checkpoint)` puts a scene built from the same description and layout back in that state, and rejects a checkpoint from another build by the name of what differs. Pickling a scene reads the same record, and unpickling creates and builds the scene before restoring it:
 
@@ -185,7 +185,7 @@ A trajectory replays on another machine, backend, or precision: the frames are s
 
 ## What a snapshot contains
 
-Each entry of `SimState.solvers` is a {py:class}`SolverCheckpoint <genesis.engine.states.solvers.SolverCheckpoint>`, whose `arrays` dictionary holds the state arrays of that solver under their internal names, such as `rigid_info.qpos` or `mpm_state.particles.pos`. The dynamic state each solver contributes:
+Each entry of `SimState.solvers` is a {py:class}`SystemCheckpoint <genesis.engine.states.solvers.SystemCheckpoint>`, whose `arrays` dictionary holds the state arrays of that solver under their internal names, such as `rigid_info.qpos` or `mpm_state.particles.pos`. The dynamic state each solver contributes:
 
 | Solver | State arrays |
 |---|---|

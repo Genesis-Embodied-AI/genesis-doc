@@ -18,6 +18,8 @@ Solvers advance independently within a timestep, and the coupler reconciles them
 - **`coup_restitution`:** bounce along the normal, from `0` (perfectly inelastic) to `1` (perfectly elastic).
 - **`coup_friction`:** the Coulomb friction coefficient limiting tangential slip.
 
+These three parameters have no effect on SPH liquids. Set `slip_length` on {py:class}`gs.materials.SPH.Liquid <genesis.engine.materials.SPH.liquid.Liquid>` for the slip of a liquid layer along rigid surfaces, and `sph_drop_retention` on {py:class}`gs.materials.Rigid <genesis.engine.materials.rigid.Rigid>` for the resistance of a surface to the sliding of isolated droplets.
+
 ## Choosing a coupler
 
 We ship three couplers, all configured through options classes deriving from {py:class}`BaseCouplerOptions <genesis.options.solvers.BaseCouplerOptions>`, and a scene that names none of them gets the legacy coupler.

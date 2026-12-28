@@ -76,6 +76,7 @@ An input given after the last state the loss reads cannot affect the loss, so it
 - **Memory scales with horizon:** each step saves the state it starts from, so long trajectories consume proportionally more GPU memory.
 - **Some contact and collision paths have no gradients:** gradients through them may be zero or undefined. The rigid solver uses the GJK collision path when gradients are required (see {doc}`/user_guide/theory/rigid_solver/collision_detection`), and the elliptic friction cone and `box_box_detection=True` are unsupported (see {doc}`/user_guide/theory/rigid_solver/constraints`).
 - **Coupler support:** the default legacy coupler carries gradients; the SAP and IPC couplers do not. See {doc}`/user_guide/physics/coupling/index`.
+- **Terrains and non-convex geoms:** their contacts raise an error when `requires_grad=True`. Set `convexify=True` on a mesh, or `collision=False` where the contacts do not matter.
 - **Rigid solver options:** noslip, torsional and rolling friction, and integrators other than `approximate_implicitfast` are unavailable when `requires_grad=True`.
 - **Hibernation:** unavailable when `requires_grad=True`; see {doc}`/user_guide/theory/rigid_solver/collision_detection`.
 - **Numerical stability over long horizons:** gradients backpropagated through many steps can vanish or explode, as with any long recurrent computation.

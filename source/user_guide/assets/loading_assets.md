@@ -58,7 +58,32 @@ For articulated models, two URDF options matter for performance and control:
 
 ## How file paths are resolved
 
-A morph's `file` may be an absolute path or a relative one. A relative path is resolved first against your current working directory, and if nothing is found there, against the asset directory bundled with Genesis World (`genesis/assets`). That is why `file="xml/franka_emika_panda/panda.xml"` loads the Franka model that ships with the package without any path setup.
+A morph's `file` may be an absolute path or a relative one. Genesis World looks for a relative path in this order:
+
+1. Your current working directory.
+2. The few assets bundled with the package (`genesis/assets`).
+3. The [Genesis World asset repository](https://huggingface.co/datasets/Genesis-Intelligence/assets) on Hugging Face.
+
+That is why `file="xml/franka_emika_panda/panda.xml"` loads the Franka model without any path setup.
+
+(asset-downloads)=
+### Downloading assets
+
+Genesis World downloads an asset from Hugging Face the first time a script uses it, then reads it from the local Hugging Face cache. Before the first download, it asks for your approval in the terminal and remembers the answer once you accept.
+
+A session with no terminal to ask in, such as a CI job, raises an error instead. Set an environment variable to approve the downloads there:
+
+```bash
+export GS_HF_ASSETS_ACCEPT_DOWNLOAD=1  # 0 refuses every download
+```
+
+To fetch assets ahead of time, for example before going offline, call `download_assets` with a path or a glob pattern:
+
+```python
+from genesis.utils.assets import download_assets
+
+download_assets("xml/franka_emika_panda/*")
+```
 
 :::{note}
 For MJCF and URDF, you can also pass inline XML content as `file` instead of a path. A string that parses as XML is used directly and skips path resolution.
