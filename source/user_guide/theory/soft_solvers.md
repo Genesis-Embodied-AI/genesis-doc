@@ -59,7 +59,7 @@ A plastic material keeps part of its deformation after unloading. Genesis splits
 
 {py:class}`gs.materials.MPM.ElastoPlastic <genesis.engine.materials.MPM.elasto_plastic.ElastoPlastic>` selects between two yield criteria through `use_von_mises`:
 
-- **von Mises** (default): yielding follows the deviatoric part of the Hencky strain $\boldsymbol\varepsilon = \ln\boldsymbol\Sigma$. The material flows once $\lVert \operatorname{dev}\boldsymbol\varepsilon\rVert$ exceeds $\tau_Y / (2\mu)$, with `von_mises_yield_stress` setting $\tau_Y$, so the body dents and holds the dent.
+- **von Mises** (default): yielding follows the deviatoric part of the Hencky strain $\boldsymbol\varepsilon = \ln\boldsymbol\Sigma$. The material flows once $\lVert \operatorname{dev}\boldsymbol\varepsilon\rVert$ exceeds $\sqrt{2/3}\,\sigma_Y / (2\mu)$, so the body dents and holds the dent. `von_mises_yield_stress` sets $\sigma_Y$, the stress at which the material yields in a uniaxial test, so you can take it from a material data sheet.
 - **Singular-value clamping** (`use_von_mises=False`): the principal stretches are clamped into $[\,1-\texttt{yield\_lower},\ 1+\texttt{yield\_higher}\,]$, capping elastic stretch and compression before the rest becomes permanent.
 
 {py:class}`gs.materials.MPM.Sand <genesis.engine.materials.MPM.sand.Sand>` is a Drucker-Prager model for cohesionless granular media. Its yield surface is a cone in stress space set by `friction_angle` in degrees: particles resist shear only under confining pressure, so sand holds an angle of repose and otherwise flows.
